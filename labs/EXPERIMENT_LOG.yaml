@@ -3931,3 +3931,41 @@ experiments:
       0.588 vs 0.626 (gpt-4o-mini vs GPT-4o). The reimplementation reproduces the
       paper, so NovAScore's near-zero correlation on SciNova reflects the method, not
       the implementation. 1 target lost to a failed extraction (499 scored).
+
+  - date: "2026-11-30"
+    name: "viva_schnovel_zero_shot_calibration"
+    type: baseline
+    description: "SchNovel zero-shot GPT-4o-mini baseline (calibration for the RAG-Novelty reproduction)"
+    reason: >
+      Our RAG-Novelty reproduction (0.567) fell short of the paper (0.66). Run the
+      paper's zero-shot baseline on the same 3,000 pairs to tell an evaluation-setup gap
+      from a retrieval gap.
+    command: |
+      uv run graphmind baselines schnovel-batch run --method zero-shot \
+        --data-dir data/baselines/schnovel --output-dir output/baselines/schnovel/zero_shot
+      uv run graphmind baselines schnovel score --output-dir output/baselines/schnovel/zero_shot
+    parameters:
+      dataset: "SchNovel, same 3,000 pairs as viva_schnovel_rag_novelty_reproduction, both orders"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API, regular), default temperature"
+      prompt: "original zero-shot prompt verbatim; exact '1'/'2' scoring as in their notebook"
+      runs: 1
+    metrics:
+      pearson: N/A
+      spearman: N/A
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: {cs: 0.639, math: 0.551, physics: 0.576, qbio: 0.540, qfin: 0.576, stat: 0.649, overall: 0.589}
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.6193
+    total_cost: 0.6193
+    conclusion: >
+      Matches the paper's zero-shot row (0.64/0.55/0.57/0.54/0.55/0.63) to within 0.02
+      per field (0.026 on q-fin), so our evaluation setup matches theirs. Our
+      RAG-Novelty (0.567) shows no gain over zero-shot, while the paper reports +0.08.
+      RAG-Novelty's gain does not reproduce with the released code and data (whose index
+      builder and zero-shot script do not run as released). A batch run was submitted
+      and cancelled before it started (no cost).
