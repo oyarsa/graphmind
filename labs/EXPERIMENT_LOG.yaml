@@ -3892,3 +3892,42 @@ experiments:
       GPT-3.5 acc 0.2583, Pearson -0.1129. Our reproduction is at or above the paper on
       every metric. The model predicts "highly novel" for 59/75 papers, so the original
       prompting setup is weak in itself; our SC4ANM baseline is not handicapped.
+
+  - date: "2026-11-30"
+    name: "viva_novascore_tapdlnd_reproduction"
+    type: baseline
+    description: "NovAScore reproduced on TAP-DLND 1.0 (CosSim and NLI evaluators)"
+    reason: >
+      Examiner item 9: check our NovAScore reimplementation against the paper's main
+      result (Ai et al., COLING 2025: TAP-DLND Point-Biserial NLI 0.626, CosSim 0.545).
+    command: |
+      uv run graphmind baselines nova-tapdlnd extract \
+        --data-dir data/baselines/tap-dlnd/github/TAP-DLND-1.0_LREC2018_modified \
+        --output-dir output/baselines/novascore_tapdlnd/gpt4omini --per-label 250 --seed 0
+      uv run graphmind baselines nova-tapdlnd evaluate \
+        --output-dir output/baselines/novascore_tapdlnd/gpt4omini
+    parameters:
+      dataset: "TAP-DLND 1.0, 500 targets (250 novel / 250 non-novel) from 135 clusters; 404 source documents"
+      model: "gpt-4o-mini-2024-07-18 (ACU extraction and NLI); paper used GPT-4o"
+      encoder: "all-mpnet-base-v2, top-5 retrieval at cosine >= 0.6, per-cluster ACU bank"
+      weights: "alpha 0, beta 0.5, gamma 1"
+      runs: 1
+    metrics:
+      pearson: {cossim: 0.529, nli: 0.588}
+      spearman: {cossim: 0.550, nli: 0.583}
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: N/A
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.491
+      kendall: {cossim: 0.457, nli: 0.480}
+    total_cost: 0.491
+    conclusion: >
+      Point-Biserial (= Pearson with the binary label): CosSim 0.529 vs paper 0.545, NLI
+      0.588 vs 0.626 (gpt-4o-mini vs GPT-4o). The reimplementation reproduces the
+      paper, so NovAScore's near-zero correlation on SciNova reflects the method, not
+      the implementation. 1 target lost to a failed extraction (499 scored).
