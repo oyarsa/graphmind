@@ -41,7 +41,7 @@ from typing import Annotated
 import numpy as np
 import numpy.typing as npt
 import typer
-from openai import AsyncAzureOpenAI, AsyncOpenAI
+from openai import AsyncAzureOpenAI, AsyncOpenAI, RateLimitError
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 from tqdm import tqdm
 
@@ -216,12 +216,19 @@ async def embed_texts(
 ) -> FloatMatrix:
     """Embed `texts` and L2-normalise the vectors."""
     client = _embedding_client(provider)
-    sem = asyncio.Semaphore(8)
+    sem = asyncio.Semaphore(2)
 
     async def one(batch: Sequence[str]) -> list[list[float]]:
         async with sem:
-            resp = await client.embeddings.create(model=model, input=list(batch))
-            return [d.embedding for d in resp.data]
+            for attempt in range(8):
+                try:
+                    resp = await client.embeddings.create(
+                        model=model, input=list(batch)
+                    )
+                    return [d.embedding for d in resp.data]
+                except RateLimitError:
+                    await asyncio.sleep(min(60.0, 2.0 ** (attempt + 1)))
+            raise RuntimeError("Embedding request kept hitting the rate limit")
 
     batches = [texts[i : i + batch_size] for i in range(0, len(texts), batch_size)]
     results = await asyncio.gather(*(one(b) for b in batches))
