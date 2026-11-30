@@ -27,13 +27,19 @@ eval = "new_peerread/peter_summarised/balanced_68.json.zst"
 name = "NovAScore"
 dataset = "orc"
 kind = "novascore"
-paths = ["baselines/novascore_orc_t060/result.json.zst"]
+paths = ["baselines/novascore_eval/orc_t06/result.json.zst"]
 
 [[rows]]
 name = "NovAScore (fitted bins)"
 dataset = "orc"
 kind = "novascore"
 bins = "fitted"
+paths = ["baselines/novascore_eval/orc_t06/result.json.zst"]
+
+[[rows]]
+name = "NovAScore [thesis files, wrong papers]"
+dataset = "orc"
+kind = "novascore"
 paths = ["baselines/novascore_orc_t060/result.json.zst"]
 
 [[rows]]
@@ -53,6 +59,12 @@ name = "RAG-Novelty"
 dataset = "orc"
 kind = "prompting"
 paths = ["baselines/rag_novelty/orc_100_experiment/run_*/result.json.zst"]
+
+[[rows]]
+name = "RAG-Novelty (original context)"
+dataset = "orc"
+kind = "prompting"
+paths = ["baselines/rag_novelty_original/orc_runs/run_*/result.json.zst"]
 
 [[rows]]
 name = "Abstract-only Llama"
@@ -208,13 +220,19 @@ paths = ["eval_orc/ablation_semantic_v2/run_*/result.json.zst"]
 name = "NovAScore"
 dataset = "peerread"
 kind = "novascore"
-paths = ["baselines/novascore_peerread_t070/result.json.zst"]
+paths = ["baselines/novascore_eval/peerread_t07/result.json.zst"]
 
 [[rows]]
 name = "NovAScore (fitted bins)"
 dataset = "peerread"
 kind = "novascore"
 bins = "fitted"
+paths = ["baselines/novascore_eval/peerread_t07/result.json.zst"]
+
+[[rows]]
+name = "NovAScore [thesis files, wrong papers]"
+dataset = "peerread"
+kind = "novascore"
 paths = ["baselines/novascore_peerread_t070/result.json.zst"]
 
 [[rows]]
@@ -234,6 +252,12 @@ name = "RAG-Novelty"
 dataset = "peerread"
 kind = "prompting"
 paths = ["baselines/rag_novelty/peerread_68_experiment/run_*/result.json.zst"]
+
+[[rows]]
+name = "RAG-Novelty (original context)"
+dataset = "peerread"
+kind = "prompting"
+paths = ["baselines/rag_novelty_original/peerread_runs/run_*/result.json.zst"]
 
 [[rows]]
 name = "Abstract-only Llama"

@@ -3124,3 +3124,693 @@ experiments:
       full-text row on the same model used by the existing Gemini graph baselines.
       Reported as N/A with footnote in labs/graphmind_ch4_recovery_report.md.
       Partial output dir removed (no metrics produced).
+
+  - date: "2026-11-30"
+    name: "viva_rerun_sans_orc"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'sans_orc' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/venus5/split/dev_100_balanced.json.zst --limit 100 \
+        --output output/eval_orc/ablation_sans --model gpt-4o-mini \
+        --eval-prompt sans --demos orc_balanced_4 \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "ORC dev_100_balanced"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "sans"
+      commit: "15acaff35ead"
+      original_pearson: 0.048
+      runs: 5
+    metrics:
+      pearson: {mean: -0.028, stdev: 0.0839, min: -0.1604, max: 0.0598}
+      spearman: {mean: -0.0275, stdev: 0.0858, min: -0.1562, max: 0.066}
+      mae: {mean: 1.248, stdev: 0.0192, min: 1.23, max: 1.28}
+      mse: {mean: 2.236, stdev: 0.0658, min: 2.16, max: 2.34}
+      rmse: {mean: 1.4952, stdev: 0.0219, min: 1.4697, max: 1.5297}
+      accuracy: {mean: 0.204, stdev: 0.0089, min: 0.19, max: 0.21}
+      acc_pm1: {mean: 0.584, stdev: 0.0182, min: 0.56, max: 0.6}
+      f1: {mean: 0.1141, stdev: 0.0062, min: 0.1037, max: 0.1192}
+      precision: {mean: 0.1183, stdev: 0.0103, min: 0.1017, max: 0.1278}
+      recall: {mean: 0.218, stdev: 0.0102, min: 0.2079, max: 0.2333}
+      cost_per_run: {mean: 0.0283, stdev: 0.0, min: 0.0283, max: 0.0284}
+    total_cost: 0.1417
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.048). Outputs copied to
+      tmp/ch4-transfer/output/eval_orc/ablation_sans/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_related_v6"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'related_v6' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/venus5/split/dev_100_balanced.json.zst --limit 100 \
+        --output output/eval_orc/ablation_related_v6 --model gpt-4o-mini \
+        --eval-prompt related --demos orc_balanced_4 \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "ORC dev_100_balanced"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "related"
+      commit: "15acaff35ead"
+      original_pearson: 0.091
+      runs: 5
+    metrics:
+      pearson: {mean: 0.1069, stdev: 0.0786, min: -0.022, max: 0.1841}
+      spearman: {mean: 0.1006, stdev: 0.0763, min: -0.0288, max: 0.1689}
+      mae: {mean: 0.914, stdev: 0.0365, min: 0.85, max: 0.94}
+      mse: {mean: 1.33, stdev: 0.0758, min: 1.21, max: 1.42}
+      rmse: {mean: 1.1529, stdev: 0.0332, min: 1.1, max: 1.1916}
+      accuracy: {mean: 0.288, stdev: 0.0205, min: 0.27, max: 0.32}
+      acc_pm1: {mean: 0.804, stdev: 0.023, min: 0.78, max: 0.84}
+      f1: {mean: 0.1759, stdev: 0.0137, min: 0.1648, max: 0.1963}
+      precision: {mean: 0.1326, stdev: 0.0095, min: 0.1245, max: 0.1463}
+      recall: {mean: 0.2744, stdev: 0.0232, min: 0.2573, max: 0.3035}
+      cost_per_run: {mean: 0.1047, stdev: 0.0002, min: 0.1045, max: 0.1049}
+    total_cost: 0.5236
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.091). Outputs copied to
+      tmp/ch4-transfer/output/eval_orc/ablation_related_v6/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_norel_orc"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'norel_orc' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/venus5/split/dev_100_balanced.json.zst --limit 100 \
+        --output output/eval_orc/ablation_norel --model gpt-4o-mini \
+        --eval-prompt norel-graph --demos orc_balanced_4 \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "ORC dev_100_balanced"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "norel-graph"
+      commit: "15acaff35ead"
+      original_pearson: 0.02
+      runs: 5
+    metrics:
+      pearson: {mean: 0.0307, stdev: 0.0486, min: -0.0494, max: 0.0775}
+      spearman: {mean: 0.0198, stdev: 0.0427, min: -0.0507, max: 0.0658}
+      mae: {mean: 1.176, stdev: 0.0371, min: 1.13, max: 1.23}
+      mse: {mean: 2.0, stdev: 0.0894, min: 1.87, max: 2.11}
+      rmse: {mean: 1.4139, stdev: 0.0317, min: 1.3675, max: 1.4526}
+      accuracy: {mean: 0.216, stdev: 0.0207, min: 0.19, max: 0.24}
+      acc_pm1: {mean: 0.628, stdev: 0.0217, min: 0.6, max: 0.65}
+      f1: {mean: 0.1186, stdev: 0.0113, min: 0.1057, max: 0.1336}
+      precision: {mean: 0.1067, stdev: 0.0098, min: 0.0991, max: 0.1232}
+      recall: {mean: 0.2086, stdev: 0.0185, min: 0.1825, max: 0.2295}
+      cost_per_run: {mean: 0.0325, stdev: 0.0001, min: 0.0324, max: 0.0326}
+    total_cost: 0.1624
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.02). Outputs copied to
+      tmp/ch4-transfer/output/eval_orc/ablation_norel/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_citations_orc"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'citations_orc' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/venus5/split/dev_100_balanced.json.zst --limit 100 \
+        --output output/eval_orc/ablation_citations --model gpt-4o-mini \
+        --eval-prompt full-graph-structured --sources citations --demos orc_balanced_4 \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "ORC dev_100_balanced"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "full-graph-structured"
+      commit: "15acaff35ead"
+      original_pearson: 0.224
+      runs: 5
+    metrics:
+      pearson: {mean: 0.2677, stdev: 0.0344, min: 0.242, max: 0.3271}
+      spearman: {mean: 0.2776, stdev: 0.042, min: 0.2445, max: 0.3511}
+      mae: {mean: 1.114, stdev: 0.0568, min: 1.06, max: 1.21}
+      mse: {mean: 1.942, stdev: 0.1462, min: 1.74, max: 2.15}
+      rmse: {mean: 1.3928, stdev: 0.0525, min: 1.3191, max: 1.4663}
+      accuracy: {mean: 0.218, stdev: 0.0277, min: 0.17, max: 0.24}
+      acc_pm1: {mean: 0.746, stdev: 0.0207, min: 0.71, max: 0.76}
+      f1: {mean: 0.12, stdev: 0.0196, min: 0.0911, max: 0.1394}
+      precision: {mean: 0.2493, stdev: 0.0429, min: 0.1973, max: 0.2989}
+      recall: {mean: 0.137, stdev: 0.0266, min: 0.0996, max: 0.1619}
+      cost_per_run: {mean: 0.0852, stdev: 0.0002, min: 0.0849, max: 0.0853}
+    total_cost: 0.4258
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.224). Outputs copied to
+      tmp/ch4-transfer/output/eval_orc/ablation_citations/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_semantic_v2"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'semantic_v2' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/venus5/split/dev_100_balanced.json.zst --limit 100 \
+        --output output/eval_orc/ablation_semantic_v2 --model gpt-4o-mini \
+        --eval-prompt semantic-only --sources semantic --demos orc_balanced_4 \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "ORC dev_100_balanced"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "semantic-only"
+      commit: "15acaff35ead"
+      original_pearson: 0.132
+      runs: 5
+    metrics:
+      pearson: {mean: 0.0651, stdev: 0.1206, min: -0.114, max: 0.2047}
+      spearman: {mean: 0.0585, stdev: 0.1345, min: -0.1392, max: 0.2232}
+      mae: {mean: 1.254, stdev: 0.0336, min: 1.23, max: 1.3}
+      mse: {mean: 2.146, stdev: 0.1369, min: 1.99, max: 2.3}
+      rmse: {mean: 1.4643, stdev: 0.0466, min: 1.4107, max: 1.5166}
+      accuracy: {mean: 0.174, stdev: 0.023, min: 0.14, max: 0.2}
+      acc_pm1: {mean: 0.59, stdev: 0.0406, min: 0.55, max: 0.64}
+      f1: {mean: 0.0953, stdev: 0.0166, min: 0.0717, max: 0.1168}
+      precision: {mean: 0.0964, stdev: 0.0244, min: 0.06, max: 0.126}
+      recall: {mean: 0.1919, stdev: 0.0151, min: 0.1755, max: 0.2125}
+      cost_per_run: {mean: 0.0925, stdev: 0.0003, min: 0.0921, max: 0.0929}
+    total_cost: 0.4625
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.132). Outputs copied to
+      tmp/ch4-transfer/output/eval_orc/ablation_semantic_v2/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_full_no_demos"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'full_no_demos' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/venus5/split/dev_100_balanced.json.zst --limit 100 \
+        --output output/eval_orc/ablation_full_no_demos --model gpt-4o-mini \
+        --eval-prompt full-graph-structured \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "ORC dev_100_balanced"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "full-graph-structured"
+      commit: "15acaff35ead"
+      original_pearson: 0.377
+      runs: 5
+    metrics:
+      pearson: {mean: 0.363, stdev: 0.0716, min: 0.2737, max: 0.4701}
+      spearman: {mean: 0.3741, stdev: 0.0716, min: 0.2854, max: 0.4802}
+      mae: {mean: 0.872, stdev: 0.0657, min: 0.8, max: 0.98}
+      mse: {mean: 1.416, stdev: 0.1014, min: 1.32, max: 1.56}
+      rmse: {mean: 1.1894, stdev: 0.0423, min: 1.1489, max: 1.249}
+      accuracy: {mean: 0.354, stdev: 0.0602, min: 0.26, max: 0.42}
+      acc_pm1: {mean: 0.82, stdev: 0.0122, min: 0.81, max: 0.84}
+      f1: {mean: 0.2211, stdev: 0.0374, min: 0.1586, max: 0.259}
+      precision: {mean: 0.2514, stdev: 0.0395, min: 0.1882, max: 0.2939}
+      recall: {mean: 0.2117, stdev: 0.0382, min: 0.1455, max: 0.2428}
+      cost_per_run: {mean: 0.1199, stdev: 0.0011, min: 0.1185, max: 0.1212}
+    total_cost: 0.5996
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.377). Outputs copied to
+      tmp/ch4-transfer/output/eval_orc/ablation_full_no_demos/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_sans_peerread"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'sans_peerread' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/new_peerread/peter_summarised/balanced_68.json.zst --limit 68 \
+        --output output/eval_peerread/ablation_sans --model gpt-4o-mini \
+        --eval-prompt sans --demos peerread_balanced_5 \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "PeerRead balanced_68 (68 papers)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "sans"
+      commit: "15acaff35ead"
+      original_pearson: 0.139
+      runs: 5
+    metrics:
+      pearson: {mean: 0.0871, stdev: 0.1061, min: -0.0514, max: 0.2127}
+      spearman: {mean: 0.0862, stdev: 0.1081, min: -0.0622, max: 0.2082}
+      mae: {mean: 1.2794, stdev: 0.0389, min: 1.2353, max: 1.3382}
+      mse: {mean: 2.15, stdev: 0.1223, min: 2.0, max: 2.3088}
+      rmse: {mean: 1.4658, stdev: 0.0417, min: 1.4142, max: 1.5195}
+      accuracy: {mean: 0.1471, stdev: 0.0104, min: 0.1324, max: 0.1618}
+      acc_pm1: {mean: 0.5824, stdev: 0.0305, min: 0.5441, max: 0.6176}
+      f1: {mean: 0.1038, stdev: 0.0175, min: 0.0827, max: 0.1254}
+      precision: {mean: 0.0764, stdev: 0.0135, min: 0.0632, max: 0.0956}
+      recall: {mean: 0.2448, stdev: 0.0362, min: 0.1922, max: 0.2819}
+      cost_per_run: {mean: 0.0186, stdev: 0.0001, min: 0.0185, max: 0.0187}
+    total_cost: 0.093
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.139). Outputs copied to
+      tmp/ch4-transfer/output/eval_peerread/ablation_sans/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_related_no_demos_peerread"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'related_no_demos_peerread' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/new_peerread/peter_summarised/balanced_68.json.zst --limit 68 \
+        --output output/eval_peerread/ablation_related_no_demos --model gpt-4o-mini \
+        --eval-prompt related \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "PeerRead balanced_68 (68 papers)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "related"
+      commit: "15acaff35ead"
+      original_pearson: 0.146
+      runs: 5
+    metrics:
+      pearson: {mean: 0.1699, stdev: 0.0335, min: 0.1175, max: 0.207}
+      spearman: {mean: 0.1592, stdev: 0.0311, min: 0.1262, max: 0.2084}
+      mae: {mean: 0.9941, stdev: 0.0436, min: 0.9265, max: 1.0441}
+      mse: {mean: 1.3647, stdev: 0.1062, min: 1.1912, max: 1.4559}
+      rmse: {mean: 1.1675, stdev: 0.0463, min: 1.0914, max: 1.2066}
+      accuracy: {mean: 0.1912, stdev: 0.018, min: 0.1618, max: 0.2059}
+      acc_pm1: {mean: 0.8147, stdev: 0.0322, min: 0.7941, max: 0.8676}
+      f1: {mean: 0.1165, stdev: 0.0168, min: 0.0943, max: 0.1337}
+      precision: {mean: 0.0778, stdev: 0.0109, min: 0.0635, max: 0.0889}
+      recall: {mean: 0.2351, stdev: 0.0372, min: 0.1863, max: 0.2721}
+      cost_per_run: {mean: 0.0474, stdev: 0.0001, min: 0.0472, max: 0.0475}
+    total_cost: 0.237
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.146). Outputs copied to
+      tmp/ch4-transfer/output/eval_peerread/ablation_related_no_demos/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_norel_no_demos_peerread"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'norel_no_demos_peerread' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/new_peerread/peter_summarised/balanced_68.json.zst --limit 68 \
+        --output output/eval_peerread/ablation_norel_no_demos --model gpt-4o-mini \
+        --eval-prompt norel-graph \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "PeerRead balanced_68 (68 papers)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "norel-graph"
+      commit: "15acaff35ead"
+      original_pearson: 0.199
+      runs: 5
+    metrics:
+      pearson: {mean: 0.0389, stdev: 0.1082, min: -0.0599, max: 0.1803}
+      spearman: {mean: 0.0581, stdev: 0.1025, min: -0.0241, max: 0.201}
+      mae: {mean: 1.1176, stdev: 0.0375, min: 1.0735, max: 1.1765}
+      mse: {mean: 1.6647, stdev: 0.0879, min: 1.5735, max: 1.7941}
+      rmse: {mean: 1.2899, stdev: 0.0339, min: 1.2544, max: 1.3394}
+      accuracy: {mean: 0.1559, stdev: 0.0197, min: 0.1324, max: 0.1765}
+      acc_pm1: {mean: 0.7265, stdev: 0.0267, min: 0.6912, max: 0.75}
+      f1: {mean: 0.1048, stdev: 0.0157, min: 0.0866, max: 0.123}
+      precision: {mean: 0.0716, stdev: 0.0098, min: 0.061, max: 0.0827}
+      recall: {mean: 0.2098, stdev: 0.0414, min: 0.1593, max: 0.2574}
+      cost_per_run: {mean: 0.0199, stdev: 0.0001, min: 0.0198, max: 0.02}
+    total_cost: 0.0995
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.199). Outputs copied to
+      tmp/ch4-transfer/output/eval_peerread/ablation_norel_no_demos/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_citations_no_demos_peerread"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'citations_no_demos_peerread' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/new_peerread/peter_summarised/balanced_68.json.zst --limit 68 \
+        --output output/eval_peerread/ablation_citations_no_demos --model gpt-4o-mini \
+        --eval-prompt full-graph-structured --sources citations \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "PeerRead balanced_68 (68 papers)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "full-graph-structured"
+      commit: "15acaff35ead"
+      original_pearson: 0.309
+      runs: 5
+    metrics:
+      pearson: {mean: 0.3764, stdev: 0.017, min: 0.3587, max: 0.4035}
+      spearman: {mean: 0.4188, stdev: 0.0217, min: 0.3943, max: 0.4506}
+      mae: {mean: 1.6324, stdev: 0.0345, min: 1.6029, max: 1.6912}
+      mse: {mean: 3.3441, stdev: 0.0968, min: 3.2794, max: 3.5147}
+      rmse: {mean: 1.8285, stdev: 0.0262, min: 1.8109, max: 1.8748}
+      accuracy: {mean: 0.05, stdev: 0.0081, min: 0.0441, max: 0.0588}
+      acc_pm1: {mean: 0.4912, stdev: 0.0354, min: 0.4412, max: 0.5294}
+      f1: {mean: 0.0504, stdev: 0.0103, min: 0.0418, max: 0.0645}
+      precision: {mean: 0.0371, stdev: 0.0092, min: 0.0294, max: 0.0502}
+      recall: {mean: 0.0831, stdev: 0.0064, min: 0.0784, max: 0.0902}
+      cost_per_run: {mean: 0.0367, stdev: 0.0001, min: 0.0365, max: 0.0368}
+    total_cost: 0.1835
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.309). Outputs copied to
+      tmp/ch4-transfer/output/eval_peerread/ablation_citations_no_demos/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_semantic_no_demos_peerread"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'semantic_no_demos_peerread' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/new_peerread/peter_summarised/balanced_68.json.zst --limit 68 \
+        --output output/eval_peerread/ablation_semantic_no_demos --model gpt-4o-mini \
+        --eval-prompt full-graph-structured --sources semantic \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "PeerRead balanced_68 (68 papers)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "full-graph-structured"
+      commit: "15acaff35ead"
+      original_pearson: 0.517
+      runs: 5
+    metrics:
+      pearson: {mean: 0.4599, stdev: 0.0378, min: 0.3975, max: 0.4887}
+      spearman: {mean: 0.4374, stdev: 0.0371, min: 0.3763, max: 0.4652}
+      mae: {mean: 1.0029, stdev: 0.0161, min: 0.9853, max: 1.0147}
+      mse: {mean: 1.3265, stdev: 0.0492, min: 1.2794, max: 1.3971}
+      rmse: {mean: 1.1516, stdev: 0.0213, min: 1.1311, max: 1.182}
+      accuracy: {mean: 0.1588, stdev: 0.0123, min: 0.1471, max: 0.1765}
+      acc_pm1: {mean: 0.8382, stdev: 0.018, min: 0.8088, max: 0.8529}
+      f1: {mean: 0.0954, stdev: 0.0093, min: 0.0873, max: 0.1084}
+      precision: {mean: 0.0651, stdev: 0.0059, min: 0.06, max: 0.0736}
+      recall: {mean: 0.1788, stdev: 0.0203, min: 0.1608, max: 0.2059}
+      cost_per_run: {mean: 0.0399, stdev: 0.0001, min: 0.0398, max: 0.0399}
+    total_cost: 0.1993
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.517). Outputs copied to
+      tmp/ch4-transfer/output/eval_peerread/ablation_semantic_no_demos/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rerun_full_no_demos_peerread"
+    type: ablation
+    description: "Viva ch4: rerun of lost 'full_no_demos_peerread' outputs (gpt-4o-mini-2024-07-18)"
+    reason: >
+      The original per-paper outputs were lost; the viva corrections need them for
+      paired permutation tests. Rerun with the logged command at the first commit
+      after the original runs, on the OpenAI API.
+    command: |
+      # jj workspace at 15acaff35ead; OpenAI API (USE_AZURE=0); cached graphs output/.cache/graphs
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval graph experiment \
+        --papers output/new_peerread/peter_summarised/balanced_68.json.zst --limit 68 \
+        --output output/eval_peerread/ablation_full_no_demos --model gpt-4o-mini \
+        --eval-prompt full-graph-structured \
+        --seed 42 --n-evaluations 1 --runs 5
+    parameters:
+      dataset: "PeerRead balanced_68 (68 papers)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "full-graph-structured"
+      commit: "15acaff35ead"
+      original_pearson: 0.538
+      runs: 5
+    metrics:
+      pearson: {mean: 0.4625, stdev: 0.0552, min: 0.3749, max: 0.5131}
+      spearman: {mean: 0.4811, stdev: 0.0747, min: 0.38, max: 0.5559}
+      mae: {mean: 1.2265, stdev: 0.046, min: 1.1765, max: 1.2941}
+      mse: {mean: 1.8794, stdev: 0.1292, min: 1.7353, max: 2.0147}
+      rmse: {mean: 1.3703, stdev: 0.0472, min: 1.3173, max: 1.4194}
+      accuracy: {mean: 0.0853, stdev: 0.0319, min: 0.0441, max: 0.1176}
+      acc_pm1: {mean: 0.7029, stdev: 0.047, min: 0.6471, max: 0.7647}
+      f1: {mean: 0.0564, stdev: 0.0191, min: 0.0305, max: 0.076}
+      precision: {mean: 0.0383, stdev: 0.013, min: 0.0209, max: 0.0516}
+      recall: {mean: 0.1157, stdev: 0.042, min: 0.0569, max: 0.1588}
+      cost_per_run: {mean: 0.0515, stdev: 0.0001, min: 0.0513, max: 0.0516}
+    total_cost: 0.2573
+    conclusion: >
+      Rerun of the thesis row (thesis Pearson 0.538). Outputs copied to
+      tmp/ch4-transfer/output/eval_peerread/ablation_full_no_demos/ for the viva statistics.
+
+  - date: "2026-11-30"
+    name: "viva_rag_novelty_original_orc"
+    type: baseline
+    description: "RAG-Novelty with the original prompt context (orc)"
+    reason: >
+      Our RAG-Novelty adaptation listed the retrieved papers, but the original only
+      gives the model the average similarity and average date of the top-10 earlier
+      papers. Check whether the adaptation handicapped the baseline (examiner item 9).
+    command: |
+      uv run graphmind baselines rag-novelty-original prepare \
+        --papers <eval file> --output tmp/ch4-transfer/output/baselines/rag_novelty_original/orc_eval.json.zst
+      USE_AZURE=0 uv run graphmind gpt eval graph experiment --papers tmp/ch4-transfer/output/baselines/rag_novelty_original/orc_eval.json.zst \
+        --output tmp/ch4-transfer/output/baselines/rag_novelty_original/orc_runs --model gpt-4o-mini --eval-prompt rag-novelty-original \
+        --limit 100 --runs 3
+    parameters:
+      dataset: "ORC dev_100_balanced"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "rag-novelty-original"
+      similarity: "text-embedding-3-small abstract cosine"
+      years: "Semantic Scholar batch API; target year from venue"
+      runs: 3
+    metrics:
+      pearson: {mean: -0.0777, stdev: 0.0455, min: -0.1125, max: -0.0263}
+      spearman: {mean: -0.0662, stdev: 0.0417, min: -0.1097, max: -0.0265}
+      mae: {mean: 1.3667, stdev: 0.0551, min: 1.33, max: 1.43}
+      mse: {mean: 2.6, stdev: 0.1375, min: 2.48, max: 2.75}
+      rmse: {mean: 1.6121, stdev: 0.0425, min: 1.5748, max: 1.6583}
+      accuracy: {mean: 0.1567, stdev: 0.0306, min: 0.13, max: 0.19}
+      acc_pm1: {mean: 0.56, stdev: 0.0265, min: 0.53, max: 0.58}
+      f1: {mean: 0.092, stdev: 0.0184, min: 0.0791, max: 0.1131}
+      precision: {mean: 0.0936, stdev: 0.0152, min: 0.0821, max: 0.1108}
+      recall: {mean: 0.1612, stdev: 0.0275, min: 0.1301, max: 0.1825}
+      cost_per_run: {mean: 0.0467, stdev: 0.0, min: 0.0467, max: 0.0467}
+    total_cost: 0.1401
+    conclusion: >
+      Original-context RAG-Novelty is still weak at 1-5 score prediction (our
+      listed-papers adaptation: Pearson -0.007). The adaptation did not handicap it.
+
+  - date: "2026-11-30"
+    name: "viva_rag_novelty_original_peerread"
+    type: baseline
+    description: "RAG-Novelty with the original prompt context (peerread)"
+    reason: >
+      Our RAG-Novelty adaptation listed the retrieved papers, but the original only
+      gives the model the average similarity and average date of the top-10 earlier
+      papers. Check whether the adaptation handicapped the baseline (examiner item 9).
+    command: |
+      uv run graphmind baselines rag-novelty-original prepare \
+        --papers <eval file> --output tmp/ch4-transfer/output/baselines/rag_novelty_original/peerread_eval.json.zst
+      USE_AZURE=0 uv run graphmind gpt eval graph experiment --papers tmp/ch4-transfer/output/baselines/rag_novelty_original/peerread_eval.json.zst \
+        --output tmp/ch4-transfer/output/baselines/rag_novelty_original/peerread_runs --model gpt-4o-mini --eval-prompt rag-novelty-original \
+        --limit 70 --runs 3
+    parameters:
+      dataset: "PeerRead balanced_68 (70 papers)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API)"
+      eval_prompt: "rag-novelty-original"
+      similarity: "text-embedding-3-small abstract cosine"
+      years: "Semantic Scholar batch API; target year from venue"
+      runs: 3
+    metrics:
+      pearson: {mean: 0.0957, stdev: 0.0129, min: 0.0808, max: 0.1036}
+      spearman: {mean: 0.1179, stdev: 0.0216, min: 0.0941, max: 0.1362}
+      mae: {mean: 1.1667, stdev: 0.0218, min: 1.1429, max: 1.1857}
+      mse: {mean: 1.8238, stdev: 0.0459, min: 1.7714, max: 1.8571}
+      rmse: {mean: 1.3504, stdev: 0.0171, min: 1.331, max: 1.3628}
+      accuracy: {mean: 0.1524, stdev: 0.0412, min: 0.1286, max: 0.2}
+      acc_pm1: {mean: 0.6905, stdev: 0.0165, min: 0.6714, max: 0.7}
+      f1: {mean: 0.0946, stdev: 0.0212, min: 0.0746, max: 0.1168}
+      precision: {mean: 0.0659, stdev: 0.0149, min: 0.0519, max: 0.0815}
+      recall: {mean: 0.1952, stdev: 0.0454, min: 0.1524, max: 0.2429}
+      cost_per_run: {mean: 0.0317, stdev: 0.0001, min: 0.0316, max: 0.0318}
+    total_cost: 0.0951
+    conclusion: >
+      Original-context RAG-Novelty is still weak at 1-5 score prediction (our
+      listed-papers adaptation: Pearson -0.04). The adaptation did not handicap it.
+
+
+  - date: "2026-11-30"
+    name: "viva_rerun_ablation_azure_INVALID"
+    type: ablation
+    description: "Viva ch4 ablation reruns on Azure: INVALID (deployment is GPT-4.1-mini)"
+    reason: >
+      First attempt at rerunning the 12 lost GPT-4o-mini ablation experiments, on the
+      Azure deployment named "gpt-4o-mini" (USE_AZURE=1, via fleche proxy).
+    command: |
+      fleche proxy -- env UV_NO_SYNC=1 USE_AZURE=1 uv run paper gpt eval graph experiment ...
+    parameters:
+      dataset: "ORC dev_100_balanced + PeerRead balanced_68"
+      model: "Azure deployment 'gpt-4o-mini' = gpt-4.1-mini-2025-04-14"
+      runs: 5
+    metrics:
+      pearson: N/A
+      spearman: N/A
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: N/A
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: N/A
+    total_cost: 0.0
+    conclusion: >
+      INVALID: the Azure "gpt-4o-mini" deployment serves gpt-4.1-mini-2025-04-14
+      (response `model` field), so these are not reproductions. Quarantined in
+      tmp/ch4-transfer/azure_gpt41mini_reruns/. Reruns were redone on the OpenAI API
+      (viva_rerun_* entries). Metrics are not recorded so they cannot be mistaken for
+      GPT-4o-mini numbers.
+
+  - date: "2026-11-30"
+    name: "viva_reviewer_agreement"
+    type: analysis
+    description: "Leave-one-reviewer-out agreement (ceiling for novelty prediction)"
+    reason: >
+      Context for model correlations (viva correction): how well one reviewer's score
+      predicts the gold computed from the remaining reviewers with the same rule.
+    command: |
+      uv run graphmind stats agreement --spec labs/ch4_stats_rows.toml \
+        --root tmp/ch4-transfer/output --dataset {orc,peerread} \
+        --output labs/ch4_stats/agreement_{orc,peerread}.json
+    parameters:
+      dataset: "ORC dev_100_balanced (100 papers, 365 pairs); PeerRead balanced_68 (60 papers with 2+ unique reviews, 144 pairs)"
+      gold: "PeerReadPaper.rating (median-originality review; scaled recommendation when available)"
+      draws: 1000
+    metrics:
+      pearson: {orc: 0.596, orc_sd: 0.049, peerread: 0.606, peerread_sd: 0.106}
+      spearman: {orc: 0.564, peerread: 0.659}
+      mae: {orc: 0.411, peerread: 0.299}
+      mse: N/A
+      rmse: {orc: 0.683, peerread: 0.695}
+      accuracy: N/A
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      A single reviewer reaches Pearson ~0.60 against the other reviewers' gold on both
+      datasets (one reviewer per paper, mean over 1000 draws). GraphMind GPT-4o-mini
+      (0.377 ORC / 0.538 PeerRead) is below this ceiling; GraphMind Gemini on PeerRead
+      (0.725) exceeds it.
+
+  - date: "2026-11-30"
+    name: "viva_novascore_orc_eval_papers"
+    type: baseline
+    description: "NovAScore rerun on the evaluation-set papers (orc)"
+    reason: >
+      The thesis NovAScore rows were computed on the wrong papers (ORC: 0/100 in
+      the eval set, from `--limit 100` sampling the full ACU file; PeerRead: 33/70).
+      Rerun query+evaluate on the eval-set papers with the thesis settings. No LLM calls.
+    command: |
+      uv run graphmind baselines nova query --db <O>/venus5/output/acu-db \
+        --input <O>/venus5/output/acu-peerread/result.json.zst --only <O>/venus5/split/dev_100_balanced.json.zst \
+        --output tmp/ch4-transfer/output/baselines/novascore_eval/orc_query_t05 --threshold 0.5 --top-k 5 --limit 0
+      uv run graphmind baselines nova evaluate --results tmp/ch4-transfer/output/baselines/novascore_eval/orc_query_t05/result.jsonl \
+        --output tmp/ch4-transfer/output/baselines/novascore_eval/orc_t06 --limit 0 --sim-threshold 0.6 --score-threshold 0.3 \
+        --alpha 0.0 --beta 0.5 --gamma 1.0 --save
+    parameters:
+      dataset: "venus5/split/dev_100_balanced.json.zst"
+      encoder: "all-MiniLM-L6-v2 (original ACU db)"
+      acu_model: "gpt-4o-mini (original extraction)"
+      sim_threshold: 0.6
+      thesis_pearson_wrong_papers: 0.189
+      runs: 1
+    metrics:
+      pearson: {mean: 0.0384, stdev: null, min: 0.0384, max: 0.0384}
+      spearman: {mean: 0.03, stdev: null, min: 0.03, max: 0.03}
+      mae: {mean: 0.97, stdev: null, min: 0.97, max: 0.97}
+      mse: {mean: 1.61, stdev: null, min: 1.61, max: 1.61}
+      rmse: {mean: 1.2689, stdev: null, min: 1.2689, max: 1.2689}
+      accuracy: {mean: 0.32, stdev: null, min: 0.32, max: 0.32}
+      acc_pm1: {mean: 0.74, stdev: null, min: 0.74, max: 0.74}
+      f1: {mean: 0.209, stdev: null, min: 0.209, max: 0.209}
+      precision: {mean: 0.22, stdev: null, min: 0.22, max: 0.22}
+      recall: {mean: 0.2358, stdev: null, min: 0.2358, max: 0.2358}
+      cost_per_run: N/A
+    total_cost: 0
+    conclusion: >
+      Corrected NovAScore is near zero on ORC. Threshold sweep 0.50-0.90 on the
+      eval papers: best Pearson 0.038 at 0.60 (the thesis setting). Fitted bins: 0.004.
+
+  - date: "2026-11-30"
+    name: "viva_novascore_peerread_eval_papers"
+    type: baseline
+    description: "NovAScore rerun on the evaluation-set papers (peerread)"
+    reason: >
+      The thesis NovAScore rows were computed on the wrong papers (ORC: 0/100 in
+      the eval set, from `--limit 100` sampling the full ACU file; PeerRead: 33/70).
+      Rerun query+evaluate on the eval-set papers with the thesis settings. No LLM calls.
+    command: |
+      uv run graphmind baselines nova query --db <O>/new_peerread/acu-db \
+        --input <O>/new_peerread/acu-peerread/result.json.zst --only <O>/new_peerread/peter_summarised/balanced_68.json.zst \
+        --output tmp/ch4-transfer/output/baselines/novascore_eval/peerread_query_t05 --threshold 0.5 --top-k 5 --limit 0
+      uv run graphmind baselines nova evaluate --results tmp/ch4-transfer/output/baselines/novascore_eval/peerread_query_t05/result.jsonl \
+        --output tmp/ch4-transfer/output/baselines/novascore_eval/peerread_t07 --limit 0 --sim-threshold 0.7 --score-threshold 0.3 \
+        --alpha 0.0 --beta 0.5 --gamma 1.0 --save
+    parameters:
+      dataset: "new_peerread/peter_summarised/balanced_68.json.zst"
+      encoder: "all-MiniLM-L6-v2 (original ACU db)"
+      acu_model: "gpt-4o-mini (original extraction)"
+      sim_threshold: 0.7
+      thesis_pearson_wrong_papers: 0.227
+      runs: 1
+    metrics:
+      pearson: {mean: 0.0004, stdev: null, min: 0.0004, max: 0.0004}
+      spearman: {mean: 0.0851, stdev: null, min: 0.0851, max: 0.0851}
+      mae: {mean: 2.1571, stdev: null, min: 2.1571, max: 2.1571}
+      mse: {mean: 5.5286, stdev: null, min: 5.5286, max: 5.5286}
+      rmse: {mean: 2.3513, stdev: null, min: 2.3513, max: 2.3513}
+      accuracy: {mean: 0.0429, stdev: null, min: 0.0429, max: 0.0429}
+      acc_pm1: {mean: 0.2714, stdev: null, min: 0.2714, max: 0.2714}
+      f1: {mean: 0.0334, stdev: null, min: 0.0334, max: 0.0334}
+      precision: {mean: 0.2286, stdev: null, min: 0.2286, max: 0.2286}
+      recall: {mean: 0.0202, stdev: null, min: 0.0202, max: 0.0202}
+      cost_per_run: N/A
+    total_cost: 0
+    conclusion: >
+      Corrected NovAScore Pearson 0.000 at 0.70 (equal-width bins). Threshold
+      sweep 0.50-0.90: best 0.143 at 0.65. Fitted bins at 0.70: 0.201.
