@@ -23,7 +23,17 @@ from paper.stats.cutoffs import apply_cutoffs, fit_quantile_cutoffs
 from paper.util.serde import load_data, read_file_bytes
 
 VALID_RATINGS = frozenset(range(1, 6))
-"""Ratings outside this set are parse failures (stored as 0) and are ignored."""
+"""Ratings outside this set are parse failures (stored as 0)."""
+
+
+class InvalidPolicy(StrEnum):
+    """How to treat predictions that failed to parse (stored as 0 or missing)."""
+
+    KEEP = "keep"
+    """Score them as stored (missing becomes 0), as the original metric code did. A
+    deployed system must output something on failure, so this is the default."""
+    EXCLUDE = "exclude"
+    """Drop them, so the paper is scored only by that run's valid predictions."""
 
 
 class _Lenient(BaseModel):
@@ -224,13 +234,18 @@ class _SftClsFile(_Lenient):
     predicted_labels: Sequence[int]
 
 
-def _valid(pred: int | None) -> bool:
-    return pred is not None and pred in VALID_RATINGS
-
-
-def _load_run(path: Path, kind: RowKind, eval_ids: Sequence[str]) -> RunPredictions:
+def _load_run(
+    path: Path, kind: RowKind, eval_ids: Sequence[str], invalid: InvalidPolicy
+) -> RunPredictions:
     raw = read_file_bytes(path)
     pred: dict[str, int] = {}
+
+    def add(pid: str, value: int | None) -> None:
+        if value is not None and value in VALID_RATINGS:
+            pred[pid] = value
+        elif invalid is InvalidPolicy.KEEP:
+            pred[pid] = value or 0
+
     gold: dict[str, int] = {}
     score: dict[str, float] | None = None
 
@@ -239,23 +254,20 @@ def _load_run(path: Path, kind: RowKind, eval_ids: Sequence[str]) -> RunPredicti
             for rec in TypeAdapter(list[_PromptingRecord]).validate_json(raw):
                 p = rec.item.flat()
                 gold[p.id] = p.y_true
-                if _valid(p.y_pred):
-                    pred[p.id] = p.y_pred
+                add(p.id, p.y_pred)
         case RowKind.NOVASCORE:
             score = {}
             for rec in TypeAdapter(list[_NovaRecord]).validate_json(raw):
                 pid = rec.paper.paper.id
                 gold[pid] = rec.y_true
                 score[pid] = rec.novascore
-                if _valid(rec.y_pred):
-                    pred[pid] = rec.y_pred
+                add(pid, rec.y_pred)
         case RowKind.SFT_GEN:
             records = TypeAdapter(list[_SftGenRecord]).validate_json(raw)
             _check_length(path, len(records), len(eval_ids))
             for pid, rec in zip(eval_ids, records, strict=False):
                 gold[pid] = rec.y_true
-                if rec.y_pred is not None and _valid(rec.y_pred):
-                    pred[pid] = rec.y_pred
+                add(pid, rec.y_pred)
         case RowKind.SFT_CLS:
             cls = _SftClsFile.model_validate_json(raw)
             _check_length(path, len(cls.true_labels), len(eval_ids))
@@ -263,8 +275,7 @@ def _load_run(path: Path, kind: RowKind, eval_ids: Sequence[str]) -> RunPredicti
                 eval_ids, cls.true_labels, cls.predicted_labels, strict=False
             ):
                 gold[pid] = y_true
-                if _valid(y_pred):
-                    pred[pid] = y_pred
+                add(pid, y_pred)
 
     return RunPredictions(path=str(path), pred=pred, file_gold=gold, score=score)
 
@@ -285,7 +296,12 @@ def resolve_paths(root: Path, patterns: Sequence[str]) -> list[Path]:
     return sorted(found)
 
 
-def load_row(root: Path, spec: RowSpec, eval_set: EvalSet) -> RowData:
+def load_row(
+    root: Path,
+    spec: RowSpec,
+    eval_set: EvalSet,
+    invalid: InvalidPolicy = InvalidPolicy.KEEP,
+) -> RowData:
     """Load every run of `spec`, restricted to papers in `eval_set`."""
     paths = resolve_paths(root, spec.paths)
     if not paths:
@@ -294,7 +310,7 @@ def load_row(root: Path, spec: RowSpec, eval_set: EvalSet) -> RowData:
     allowed = set(eval_set.ids)
     runs: list[RunPredictions] = []
     for path in paths:
-        run = _load_run(path, spec.kind, eval_set.all_ids)
+        run = _load_run(path, spec.kind, eval_set.all_ids, invalid)
         runs.append(
             RunPredictions(
                 path=run.path,

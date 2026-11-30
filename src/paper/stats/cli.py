@@ -21,6 +21,7 @@ import typer
 from paper.stats.agreement import leave_one_out_pairs, summarise_agreement
 from paper.stats.data import (
     EvalSet,
+    InvalidPolicy,
     RowData,
     StatsSpec,
     check_gold,
@@ -55,6 +56,14 @@ RootOption = Annotated[
     Path, typer.Option("--root", help="Directory the spec's paths are relative to.")
 ]
 DatasetOption = Annotated[str, typer.Option("--dataset", help="Dataset name.")]
+InvalidOption = Annotated[
+    InvalidPolicy,
+    typer.Option(
+        "--invalid",
+        help="Failed predictions: 'keep' scores them as stored (0), as the original"
+        " metrics did; 'exclude' drops them.",
+    ),
+]
 OutputOption = Annotated[
     Path | None, typer.Option("--output", help="Write results as JSON to this file.")
 ]
@@ -62,7 +71,9 @@ OutputOption = Annotated[
 METRICS = list(Metric)
 
 
-def _load(spec: StatsSpec, root: Path, dataset: str) -> tuple[EvalSet, list[RowData]]:
+def _load(
+    spec: StatsSpec, root: Path, dataset: str, invalid: InvalidPolicy
+) -> tuple[EvalSet, list[RowData]]:
     if dataset not in spec.datasets:
         raise typer.BadParameter(f"Unknown dataset {dataset!r}")
     eval_set = load_eval_set(root, spec.datasets[dataset])
@@ -71,7 +82,7 @@ def _load(spec: StatsSpec, root: Path, dataset: str) -> tuple[EvalSet, list[RowD
         if row_spec.dataset != dataset:
             continue
         try:
-            rows.append(load_row(root, row_spec, eval_set))
+            rows.append(load_row(root, row_spec, eval_set, invalid))
         except FileNotFoundError as e:
             print(f"MISSING: {e}")
     return eval_set, rows
@@ -91,13 +102,18 @@ def _fmt(x: float) -> str:
 
 
 @app.command(no_args_is_help=True)
-def summary(spec_path: SpecOption, root: RootOption, dataset: DatasetOption) -> None:
+def summary(
+    spec_path: SpecOption,
+    root: RootOption,
+    dataset: DatasetOption,
+    invalid: InvalidOption = InvalidPolicy.KEEP,
+) -> None:
     """Recompute each row's metrics (mean ± sd over runs) against the reference gold.
 
     Use this to check that the loaded files reproduce the reported numbers, and to see
     which rows were stored with a different gold label.
     """
-    eval_set, rows = _load(read_spec(spec_path), root, dataset)
+    eval_set, rows = _load(read_spec(spec_path), root, dataset, invalid)
     gold = eval_set.gold
 
     print(f"Dataset {dataset}: {len(eval_set.papers)} papers")
@@ -167,6 +183,7 @@ def compare(
             help="Include SFT rows trained on a different gold (normally skipped)."
         ),
     ] = False,
+    invalid: InvalidOption = InvalidPolicy.KEEP,
     output: OutputOption = None,
 ) -> None:
     """Paired permutation tests of the reference row against every other row.
@@ -174,7 +191,7 @@ def compare(
     Each row's per-paper prediction is its mean over runs. Tests use the papers both
     rows predicted. p-values are Holm-adjusted per metric across the compared rows.
     """
-    eval_set, rows = _load(read_spec(spec_path), root, dataset)
+    eval_set, rows = _load(read_spec(spec_path), root, dataset, invalid)
     gold = eval_set.gold
     by_name = {r.spec.name: r for r in rows}
     if reference not in by_name:
@@ -246,6 +263,7 @@ def compare(
             "reference": reference,
             "n_permutations": n_permutations,
             "seed": seed,
+            "invalid": invalid.value,
             "results": {
                 n: [r.model_dump(mode="json") for r in res]
                 for n, res in results.items()

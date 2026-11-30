@@ -6,6 +6,7 @@ from pathlib import Path
 from paper.stats.data import (
     EvalPaper,
     EvalSet,
+    InvalidPolicy,
     RowKind,
     RowSpec,
     check_gold,
@@ -31,17 +32,23 @@ def test_prompting_nested_and_flat_items(tmp_path: Path) -> None:
         {"item": {"id": "b", "y_true": 2, "y_pred": 0}},
         {"item": {"id": "x", "y_true": 2, "y_pred": 2}},
     ]
-    row = load_row(tmp_path, _row(tmp_path, RowKind.PROMPTING, data), _eval_set())
-    run = row.runs[0]
-    assert run.pred == {"a": 2}
+    spec = _row(tmp_path, RowKind.PROMPTING, data)
+    run = load_row(tmp_path, spec, _eval_set()).runs[0]
+    assert run.pred == {"a": 2, "b": 0}  # failures kept as stored by default
     assert run.file_gold == {"a": 1, "b": 2}
+
+    excluded = load_row(tmp_path, spec, _eval_set(), InvalidPolicy.EXCLUDE)
+    assert excluded.runs[0].pred == {"a": 2}
 
 
 def test_sft_gen_assigns_ids_by_position(tmp_path: Path) -> None:
     """SFT outputs have no IDs and follow the full evaluation-file order."""
     data = [{"y_true": 1, "y_pred": 1}, {"y_true": 9, "y_pred": 3}, {"y_true": 3}]
-    row = load_row(tmp_path, _row(tmp_path, RowKind.SFT_GEN, data), _eval_set())
+    spec = _row(tmp_path, RowKind.SFT_GEN, data)
+    row = load_row(tmp_path, spec, _eval_set(), InvalidPolicy.EXCLUDE)
     assert row.runs[0].pred == {"a": 1, "b": 3}
+    kept = load_row(tmp_path, spec, _eval_set())
+    assert kept.runs[0].pred == {"a": 1, "b": 3, "c": 0}
     check = check_gold(row, _eval_set().gold)
     assert check.n_mismatched == 1
     assert not check.matches
