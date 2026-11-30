@@ -38,6 +38,7 @@ paths = ["baselines/novascore_eval/orc_t06/result.json.zst"]
 
 [[rows]]
 name = "NovAScore [thesis files, wrong papers]"
+compare = false
 dataset = "orc"
 kind = "novascore"
 paths = ["baselines/novascore_orc_t060/result.json.zst"]
@@ -231,6 +232,7 @@ paths = ["baselines/novascore_eval/peerread_t07/result.json.zst"]
 
 [[rows]]
 name = "NovAScore [thesis files, wrong papers]"
+compare = false
 dataset = "peerread"
 kind = "novascore"
 paths = ["baselines/novascore_peerread_t070/result.json.zst"]
