@@ -3969,3 +3969,47 @@ experiments:
       RAG-Novelty's gain does not reproduce with the released code and data (whose index
       builder and zero-shot script do not run as released). A batch run was submitted
       and cancelled before it started (no cost).
+
+  - date: "2026-11-30"
+    name: "viva_rationale_tournament_3players"
+    type: analysis
+    description: "Rationale tournament rerun on Chapter 4 rationales (Human, Abstract-only, GraphMind)"
+    reason: >
+      The thesis tournament table came from a 2025 four-player tournament on binary-label
+      rationales, reported through an "adjusted" table. Rerun on the current Chapter 4
+      rationales so the table can be described accurately.
+    command: |
+      # jj workspace at 15acaff35ead, with the pairwise template made an f-string (the
+      # plain-string template left {title}/{rationale_a}/... unfilled at that commit)
+      UV_NO_SYNC=1 USE_AZURE=0 uv run paper gpt eval rationale-tournament run \
+        tmp/ch4-transfer/output/eval_orc/ablation_full_no_demos/run_0/result.json.zst:graph:GraphMind \
+        tmp/ch4-transfer/output/eval_orc/ablation_sans/run_0/result.json.zst:graph:Abstract-only \
+        tmp/ch4-transfer/output/venus5/split/dev_100_balanced.json.zst:summ:Human \
+        --output tmp/ch4-transfer/output/tournament_ch4 --limit 0 --algo bradley-terry --model gpt-4o-mini
+    parameters:
+      dataset: "SciNova dev_100_balanced: 75 papers with all three rationales"
+      model: "judge gpt-4o-mini-2024-07-18 (OpenAI API); Azure 'gpt-4o' serves gpt-5.1, so not used"
+      comparisons: "75 papers x 6 ordered pairs x 5 metrics = 2250"
+      rating: "1500 + 400*log10(Bradley-Terry strength), strengths normalised to mean 1"
+    metrics:
+      pearson: N/A
+      spearman: N/A
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: N/A
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.6732
+      ratings:
+        Human: {clarity: 1491, faithfulness: 1471, factuality: 1427, specificity: 1532, contributions: 1409}
+        Abstract-only: {clarity: 1461, faithfulness: 1400, factuality: 1242, specificity: 1193, contributions: 1237}
+        GraphMind: {clarity: 1539, faithfulness: 1581, factuality: 1630, specificity: 1585, contributions: 1636}
+    total_cost: 0.8549
+    conclusion: >
+      GraphMind is first on all five dimensions. The judge prefers position A in 64% of
+      comparisons; both orders are always judged. A first full run ($0.16) was invalid:
+      the template was not filled, so the judge always answered "A". It was discarded
+      (moved to tmp/ch4-transfer/tournament_ch4_INVALID_unformatted_prompt).
