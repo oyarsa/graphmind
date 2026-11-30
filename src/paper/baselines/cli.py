@@ -7,6 +7,7 @@ from paper.baselines import (
     rag_novelty_original,
     sc4anm_repro,
     schnovel,
+    schnovel_batch,
 )
 
 app = typer.Typer(
@@ -49,6 +50,7 @@ except ImportError:
     pass
 
 app.add_typer(schnovel.app, name="schnovel")
+app.add_typer(schnovel_batch.app, name="schnovel-batch")
 app.add_typer(novascore_tapdlnd.app, name="nova-tapdlnd")
 app.add_typer(sc4anm_repro.app, name="sc4anm-repro")
 app.add_typer(rag_novelty_original.app, name="rag-novelty-original")
