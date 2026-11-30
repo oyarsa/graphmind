@@ -39,6 +39,12 @@ from paper.stats.significance import (
     holm_adjust,
     paired_permutation_test,
 )
+from paper.stats.tournament import (
+    all_head_to_heads,
+    bootstrap_ratings,
+    load_matches,
+    ratings_table,
+)
 
 app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
@@ -376,6 +382,43 @@ def agreement(
     if output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(result.model_dump_json(indent=2) + "\n")
+
+
+@app.command(no_args_is_help=True)
+def tournament(
+    raw_file: Annotated[
+        Path, typer.Option("--raw", help="raw_comparisons.json(.zst) of a tournament.")
+    ],
+    n_boot: Annotated[int, typer.Option(help="Bootstrap resamples.")] = 1000,
+    output: OutputOption = None,
+) -> None:
+    """Head-to-head permutation tests and bootstrap rating intervals."""
+    players, metrics, matches = load_matches(raw_file)
+    tests = all_head_to_heads(players, metrics, matches)
+    intervals = {
+        m: bootstrap_ratings(players, matches, m, n_boot=n_boot) for m in metrics
+    }
+
+    print("Ratings (1500 + 400 log10 strength), converged MLE, 95% bootstrap CI:\n")
+    print(ratings_table(players, metrics, intervals))
+    print("\nHead-to-head (win rate of the first player; two-sided sign-flip test):\n")
+    print("| Metric | Pair | Papers | Win rate | p |")
+    print("|---|---|---|---|---|")
+    for t in tests:
+        p_str = "<0.001" if t.p_value < 0.001 else f"{t.p_value:.3f}"
+        print(
+            f"| {t.metric} | {t.a} vs {t.b} | {t.n_papers} | {t.win_rate:.3f} | {p_str} |"
+        )
+
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "intervals": {
+                m: {p: list(v) for p, v in iv.items()} for m, iv in intervals.items()
+            },
+            "head_to_head": [t.model_dump() for t in tests],
+        }
+        output.write_text(json.dumps(payload, indent=2) + "\n")
 
 
 @app.callback()
