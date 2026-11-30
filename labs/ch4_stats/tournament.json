@@ -1,0 +1,211 @@
+{
+  "intervals": {
+    "clarity": {
+      "GraphMind": [
+        1539.1989804280506,
+        1516.3066397162243,
+        1559.8607752671992
+      ],
+      "Abstract-only": [
+        1461.0000526690535,
+        1429.0838906494853,
+        1488.365777622243
+      ],
+      "Human": [
+        1490.7145381409466,
+        1447.6172270860793,
+        1528.6788722100598
+      ]
+    },
+    "faithfulness": {
+      "GraphMind": [
+        1581.027345441064,
+        1556.7763389407373,
+        1601.8109072247037
+      ],
+      "Abstract-only": [
+        1399.7679930335908,
+        1358.7555823161558,
+        1436.9465086342727
+      ],
+      "Human": [
+        1470.5607251121737,
+        1423.5835404830746,
+        1509.3027191616754
+      ]
+    },
+    "factuality": {
+      "GraphMind": [
+        1630.2949729877002,
+        1611.067916689505,
+        1647.913360217634
+      ],
+      "Abstract-only": [
+        1242.103551518403,
+        1192.1735313497259,
+        1282.6963600613924
+      ],
+      "Human": [
+        1426.8461868720144,
+        1365.0540230038916,
+        1479.754255791072
+      ]
+    },
+    "specificity": {
+      "GraphMind": [
+        1584.5745159899411,
+        1557.4657637704615,
+        1606.734936026367
+      ],
+      "Abstract-only": [
+        1193.4808361672629,
+        1114.5260420518327,
+        1248.310999883667
+      ],
+      "Human": [
+        1531.895178501473,
+        1494.689336016162,
+        1565.384563191235
+      ]
+    },
+    "contributions": {
+      "GraphMind": [
+        1662.5821311365614,
+        1649.1048946088893,
+        1674.524750504326
+      ],
+      "Abstract-only": [
+        1140.0852252467455,
+        1068.7357311381286,
+        1188.6081585215748
+      ],
+      "Human": [
+        1304.5093548236878,
+        1202.5909077008303,
+        1376.0699645092786
+      ]
+    }
+  },
+  "head_to_head": [
+    {
+      "metric": "clarity",
+      "a": "GraphMind",
+      "b": "Abstract-only",
+      "n_papers": 75,
+      "win_rate": 0.66,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "clarity",
+      "a": "GraphMind",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.52,
+      "p_value": 0.7578242175782421
+    },
+    {
+      "metric": "clarity",
+      "a": "Abstract-only",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.5066666666666667,
+      "p_value": 1.0
+    },
+    {
+      "metric": "faithfulness",
+      "a": "GraphMind",
+      "b": "Abstract-only",
+      "n_papers": 75,
+      "win_rate": 0.7933333333333333,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "faithfulness",
+      "a": "GraphMind",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.6,
+      "p_value": 0.0287971202879712
+    },
+    {
+      "metric": "faithfulness",
+      "a": "Abstract-only",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.4533333333333333,
+      "p_value": 0.39516048395160486
+    },
+    {
+      "metric": "factuality",
+      "a": "GraphMind",
+      "b": "Abstract-only",
+      "n_papers": 75,
+      "win_rate": 0.9666666666666667,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "factuality",
+      "a": "GraphMind",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.7,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "factuality",
+      "a": "Abstract-only",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.32,
+      "p_value": 0.00019998000199980003
+    },
+    {
+      "metric": "specificity",
+      "a": "GraphMind",
+      "b": "Abstract-only",
+      "n_papers": 75,
+      "win_rate": 0.9466666666666667,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "specificity",
+      "a": "GraphMind",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.5333333333333333,
+      "p_value": 0.5134486551344866
+    },
+    {
+      "metric": "specificity",
+      "a": "Abstract-only",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.16666666666666669,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "contributions",
+      "a": "GraphMind",
+      "b": "Abstract-only",
+      "n_papers": 75,
+      "win_rate": 0.9866666666666667,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "contributions",
+      "a": "GraphMind",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.8533333333333333,
+      "p_value": 9.999000099990002e-05
+    },
+    {
+      "metric": "contributions",
+      "a": "Abstract-only",
+      "b": "Human",
+      "n_papers": 75,
+      "win_rate": 0.31333333333333335,
+      "p_value": 0.00019998000199980003
+    }
+  ]
+}
