@@ -81,13 +81,14 @@ uv run --extra cuda --extra baselines \
     --train output/baselines/llama_data/${DATASET}_train.json.zst \
     --dev output/baselines/llama_data/${DATASET}_dev.json.zst \
     --test output/baselines/llama_data/${DATASET}_test.json.zst \
-    --output output/baselines/llama_gen_${DATASET}_${CONFIG}${SEED:+_seed${SEED}} \
+    --output output/baselines/llama_gen_${DATASET}_${CONFIG}${SEED:+_seed${SEED}}${GOLD:+_gold-${GOLD}} \
     --config src/paper/baselines/sft_config/${CONFIG}.toml \
     ${NUM_EXAMPLES:+--num-examples $NUM_EXAMPLES} \
+    ${GOLD:+--gold $GOLD} \
     ${SEED:+--seed $SEED}
 """
 inputs = ["output/baselines/llama_data/"]
-outputs = ["output/baselines/llama_gen_${DATASET}_${CONFIG}${SEED:+_seed${SEED}}/"]
+outputs = ["output/baselines/llama_gen_${DATASET}_${CONFIG}${SEED:+_seed${SEED}}${GOLD:+_gold-${GOLD}}/"]
 env = { DATASET = "orc", CONFIG = "llama_gen_basic" }
 
 # Generative SFT Inference: fleche run infer_gen --env DATASET=orc --env CONFIG=llama_gen_basic
@@ -98,13 +99,14 @@ echo "Hello from $HOSTNAME"
 
 uv run --extra cuda --extra baselines \
     paper baselines sft-gen infer \
-    --model output/baselines/llama_gen_${DATASET}_${CONFIG}/final_model \
+    --model output/baselines/llama_gen_${DATASET}_${CONFIG}${GOLD:+_gold-${GOLD}}/final_model \
     --input output/baselines/llama_data/${DATASET}_test.json.zst \
-    --output output/baselines/llama_gen_${DATASET}_${CONFIG}_infer \
-    ${NUM_EXAMPLES:+--num-examples $NUM_EXAMPLES}
+    --output output/baselines/llama_gen_${DATASET}_${CONFIG}_infer${GOLD:+_gold-${GOLD}} \
+    ${NUM_EXAMPLES:+--num-examples $NUM_EXAMPLES} \
+    ${GOLD:+--gold $GOLD}
 """
 inputs = ["output/baselines/llama_data/"]
-outputs = ["output/baselines/llama_gen_${DATASET}_${CONFIG}_infer/"]
+outputs = ["output/baselines/llama_gen_${DATASET}_${CONFIG}_infer${GOLD:+_gold-${GOLD}}/"]
 env = { DATASET = "orc", CONFIG = "llama_gen_basic" }
 
 # Graph-enriched Generative SFT Training: fleche run train_gen_graph --env DATASET=orc --env CONFIG=llama_gen_graph
@@ -152,13 +154,14 @@ echo "Hello from $HOSTNAME"
 
 uv run --extra cuda --extra baselines \
     paper baselines sft-gen infer \
-    --model output/baselines/${CONFIG}_${DATASET}/final_model \
+    --model output/baselines/${CONFIG}_${DATASET}${GOLD:+_gold-${GOLD}}/final_model \
     --input output/baselines/llama_data/${DATASET}_test.json.zst \
-    --output output/baselines/${CONFIG}_${DATASET}_infer \
-    ${NUM_EXAMPLES:+--num-examples $NUM_EXAMPLES}
+    --output output/baselines/${CONFIG}_${DATASET}_infer${GOLD:+_gold-${GOLD}} \
+    ${NUM_EXAMPLES:+--num-examples $NUM_EXAMPLES} \
+    ${GOLD:+--gold $GOLD}
 """
 inputs = ["output/baselines/llama_data/"]
-outputs = ["output/baselines/${CONFIG}_${DATASET}_infer/"]
+outputs = ["output/baselines/${CONFIG}_${DATASET}_infer${GOLD:+_gold-${GOLD}}/"]
 env = { DATASET = "orc", CONFIG = "llama_gen_fulltext" }
 
 # Full-text Generative SFT Training (requires A100 80GB for long sequences)
@@ -173,13 +176,14 @@ uv run --extra cuda --extra baselines \
     --train output/baselines/llama_data/${DATASET}_train.json.zst \
     --dev output/baselines/llama_data/${DATASET}_dev.json.zst \
     --test output/baselines/llama_data/${DATASET}_test.json.zst \
-    --output output/baselines/${CONFIG}_${DATASET}${SEED:+_seed${SEED}} \
+    --output output/baselines/${CONFIG}_${DATASET}${SEED:+_seed${SEED}}${GOLD:+_gold-${GOLD}} \
     --config src/paper/baselines/sft_config/${CONFIG}.toml \
     ${NUM_EXAMPLES:+--num-examples $NUM_EXAMPLES} \
+    ${GOLD:+--gold $GOLD} \
     ${SEED:+--seed $SEED}
 """
 inputs = ["output/baselines/llama_data/"]
-outputs = ["output/baselines/${CONFIG}_${DATASET}${SEED:+_seed${SEED}}/"]
+outputs = ["output/baselines/${CONFIG}_${DATASET}${SEED:+_seed${SEED}}${GOLD:+_gold-${GOLD}}/"]
 env = { DATASET = "orc", CONFIG = "llama_gen_fulltext" }
 
 [jobs.train_gen_fulltext.slurm]

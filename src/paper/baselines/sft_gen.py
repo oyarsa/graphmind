@@ -115,6 +115,17 @@ class InputMode(StrEnum):
     """Full paper text + retrieved papers' raw abstracts."""
 
 
+class GoldLabel(StrEnum):
+    """Which paper rating is used as the gold label for training and evaluation."""
+
+    ORIGINALITY = "originality"
+    """Originality rating of the median review (`PeerReadPaper.originality_rating`)."""
+    RATING = "rating"
+    """Main rating used by the prompting pipelines (`PeerReadPaper.rating`). This is
+    the median review's recommendation scaled to 1-4 when available, otherwise its
+    originality rating."""
+
+
 class AppConfig(Immutable):
     """Main application configuration."""
 
@@ -123,6 +134,16 @@ class AppConfig(Immutable):
     training: TrainingConfig
     generation: GenerationConfig = GenerationConfig()
     input_mode: InputMode = InputMode.BASIC
+    gold_label: GoldLabel = GoldLabel.ORIGINALITY
+
+
+def gold_rating(paper: gpt.PaperWithRelatedSummary, gold_label: GoldLabel) -> int:
+    """Get the gold rating for `paper` according to `gold_label`."""
+    match gold_label:
+        case GoldLabel.ORIGINALITY:
+            return paper.paper.paper.originality_rating
+        case GoldLabel.RATING:
+            return paper.paper.paper.rating
 
 
 app = typer.Typer(
@@ -259,6 +280,7 @@ def format_training_example(
 def preprocess_dataset(
     dataset: list[gpt.PaperWithRelatedSummary],
     input_mode: InputMode = InputMode.BASIC,
+    gold_label: GoldLabel = GoldLabel.ORIGINALITY,
 ) -> Dataset:
     """Convert raw dataset into HuggingFace dataset format for generative training.
 
@@ -268,13 +290,14 @@ def preprocess_dataset(
         dataset: Papers with related papers data.
         input_mode: Which input formatting to use (basic, full-text, or
             full-text-abstracts).
+        gold_label: Which paper rating to use as the target.
     """
     texts = []
     labels = []  # Store labels separately for evaluation
 
     for item in dataset:
         paper = item.paper.paper
-        rating = paper.originality_rating
+        rating = gold_rating(item, gold_label)
         rationale = paper.rationale
 
         # Skip items without rationale
@@ -486,8 +509,9 @@ def save_model(
     tokeniser.save_pretrained(final_dir)
     config_dict = config.model_dump()
     # StrEnum values are serialised as char arrays by toml.dumps; convert to str.
-    if "input_mode" in config_dict:
-        config_dict["input_mode"] = str(config_dict["input_mode"])
+    for enum_key in ("input_mode", "gold_label"):
+        if enum_key in config_dict:
+            config_dict[enum_key] = str(config_dict[enum_key])
     (final_dir / "config.toml").write_text(toml.dumps(config_dict))
 
     logger.info("Model, tokeniser, and configuration saved to %s", final_dir)
@@ -554,8 +578,7 @@ def evaluate_model(
 
     # Generate for each example
     for i, item in enumerate(original_data):
-        paper = item.paper.paper
-        true_rating = paper.originality_rating
+        true_rating = gold_rating(item, config.gold_label)
 
         # Format input (without the output part)
         input_text = format_input_for_mode(config.input_mode, item)
@@ -649,6 +672,7 @@ def load_dataset_from_file(
     n: int | None,
     rng: random.Random,
     input_mode: InputMode = InputMode.BASIC,
+    gold_label: GoldLabel = GoldLabel.ORIGINALITY,
 ) -> tuple[Dataset, list[gpt.PaperWithRelatedSummary]]:
     """Load JSON file and prepare dataset for generative training.
 
@@ -659,13 +683,28 @@ def load_dataset_from_file(
         n: Number of items to sample. None for all.
         rng: Random number generator for sampling.
         input_mode: Input formatting mode.
+        gold_label: Which paper rating to use as the target.
     """
     data = gpt.PromptResult.unwrap(
         load_data(file, gpt.PromptResult[gpt.PaperWithRelatedSummary])
     )
     sampled = sample(data, n, rng)
-    dataset = preprocess_dataset(sampled, input_mode)
+    dataset = preprocess_dataset(sampled, input_mode, gold_label)
     return dataset, sampled
+
+
+def apply_gold_override(config: AppConfig, gold: GoldLabel | None) -> AppConfig:
+    """Return `config` with its gold label replaced by `gold`, if given."""
+    if gold is None:
+        return config
+    return config.model_copy(update={"gold_label": gold})
+
+
+GOLD_OPTION_HELP = (
+    "Gold label to train/evaluate against. Overrides the configuration file."
+    " 'originality': median review's originality rating. 'rating': the rating used"
+    " by the prompting pipelines (scaled recommendation when available)."
+)
 
 
 @app.command(no_args_is_help=True)
@@ -720,6 +759,9 @@ def train(
         ),
     ] = None,
     seed: Annotated[int, typer.Option(help="Seed used to sample the dataset.")] = 0,
+    gold: Annotated[
+        GoldLabel | None, typer.Option("--gold", help=GOLD_OPTION_HELP)
+    ] = None,
 ) -> None:
     """Fine-tune a causal LM with LoRA for rationale + rating generation.
 
@@ -732,7 +774,7 @@ def train(
     rng = random.Random(seed)
     suppress_hf_warnings()
 
-    config = read_config(config_path)
+    config = apply_gold_override(read_config(config_path), gold)
 
     # Override number of items with `--num-examples` shortcut.
     if num_examples is not None:
@@ -740,11 +782,18 @@ def train(
         num_dev = num_examples
         num_test = num_examples
 
-    logger.debug("Loading datasets (input_mode=%s): start", config.input_mode.value)
+    logger.debug(
+        "Loading datasets (input_mode=%s, gold_label=%s): start",
+        config.input_mode.value,
+        config.gold_label.value,
+    )
     mode = config.input_mode
-    train_dataset, _ = load_dataset_from_file(train_file, num_train, rng, mode)
-    dev_dataset, _ = load_dataset_from_file(dev_file, num_dev, rng, mode)
-    test_dataset, test_data = load_dataset_from_file(test_file, num_test, rng, mode)
+    label = config.gold_label
+    train_dataset, _ = load_dataset_from_file(train_file, num_train, rng, mode, label)
+    dev_dataset, _ = load_dataset_from_file(dev_file, num_dev, rng, mode, label)
+    test_dataset, test_data = load_dataset_from_file(
+        test_file, num_test, rng, mode, label
+    )
     logger.debug("Loading datasets: done")
 
     logger.debug("Setting seed for reproducibility")
@@ -852,6 +901,9 @@ def infer(
         ),
     ] = None,
     seed: Annotated[int, typer.Option(help="Seed used to sample the dataset.")] = 0,
+    gold: Annotated[
+        GoldLabel | None, typer.Option("--gold", help=GOLD_OPTION_HELP)
+    ] = None,
 ) -> None:
     """Run inference using a trained generative model on a dataset.
 
@@ -871,13 +923,13 @@ def infer(
             " Please provide a configuration file using the --config option."
         )
 
-    config = read_config(config_path)
+    config = apply_gold_override(read_config(config_path), gold)
     output_dir.mkdir(exist_ok=True, parents=True)
 
     model, tokeniser = setup_model_and_tokeniser(config, model_path)
 
     dataset, original_data = load_dataset_from_file(
-        input_file, num_examples, rng, config.input_mode
+        input_file, num_examples, rng, config.input_mode, config.gold_label
     )
 
     logger.info("Running inference on %d examples...", len(original_data))
