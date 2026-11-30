@@ -1142,14 +1142,18 @@ def format_rag_novelty_template(
         demonstrations: Text of demonstrations for few-shot prompting.
     """
     from paper.baselines.rag_novelty import format_rag_novelty_context
+    from paper.baselines.rag_novelty_original import original_context
 
     papers_text, year_context = format_rag_novelty_context(paper.related)
+    avg_similarity, avg_date = original_context(paper.paper.paper.year, paper.related)
     return prompt.template.format(
         title=paper.title,
         abstract=paper.abstract,
         demonstrations=demonstrations,
         retrieved_papers=papers_text,
         year_context=year_context,
+        avg_similarity=avg_similarity,
+        avg_date=avg_date,
     )
 
 

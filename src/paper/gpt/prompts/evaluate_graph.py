@@ -822,6 +822,42 @@ Retrieved Related Papers:
 """,
 )
 
+RAG_NOVELTY_ORIGINAL = PromptTemplate(
+    name="rag-novelty-original",
+    type_name="GPTStructured",
+    system="""\
+You are an advanced language model tasked with determining the novelty of a \
+research paper based on its title and abstract. Similar abstracts were retrieved \
+from a database of earlier papers. You are given the average cosine similarity \
+and the average publication date of the retrieved documents as additional \
+context. Consider that papers whose retrieved documents have a later or more \
+recent average date are generally more novel.""",
+    template=f"""\
+Evaluate the novelty of the paper below. Consider the following aspects:
+Novelty of Methodology: Are the methods used new and innovative?
+Surprisingness of Findings: Are the findings unexpected or counterintuitive?
+Impact on Existing Knowledge: How does the research challenge or expand current \
+scientific understanding?
+Potential for Future Research: Does the paper open up new directions for research?
+
+Base your assessment on the content of the title and abstract, as well as the \
+contextual information from the average published dates of the retrieved documents.
+
+{EVAL_SCALE_BALANCED}
+
+#####
+{{demonstrations}}
+
+-Data-
+Paper Average Cosine Similarity (higher is better): {{avg_similarity}}
+Paper Average Contextual Date (more recent is better): {{avg_date}}
+Paper Title: {{title}}
+Paper Abstract: {{abstract}}
+
+#####
+""",
+)
+
 GRAPH_EVAL_USER_PROMPTS = {
     "full-graph": FULL_GRAPH,
     "only-graph": ONLY_GRAPH,
@@ -844,4 +880,5 @@ GRAPH_EVAL_USER_PROMPTS = {
     "full-text-only": FULL_TEXT_ONLY,
     "sc4anm": SC4ANM,
     "rag-novelty": RAG_NOVELTY,
+    "rag-novelty-original": RAG_NOVELTY_ORIGINAL,
 }

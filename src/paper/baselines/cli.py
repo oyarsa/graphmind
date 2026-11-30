@@ -2,7 +2,7 @@
 
 import typer
 
-from paper.baselines import schnovel
+from paper.baselines import rag_novelty_original, schnovel
 
 app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
@@ -44,6 +44,7 @@ except ImportError:
     pass
 
 app.add_typer(schnovel.app, name="schnovel")
+app.add_typer(rag_novelty_original.app, name="rag-novelty-original")
 
 if __name__ == "__main__":
     app()
