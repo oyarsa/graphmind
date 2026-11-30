@@ -3091,3 +3091,36 @@ experiments:
       Qwen basic (0.173 +/- 0.072) but not an improvement. Full paper text plus
       retrieved abstracts does not outperform title+abstract for Qwen 32B.
       Single seed only.
+
+  - date: "2026-06-18"
+    name: "gemini_fulltext_orc_peerread_ATTEMPT_FAILED"
+    type: baseline
+    description: "Gemini 2.0 Flash full-text baseline (ORC + PeerRead) — Ch4 missing cell"
+    reason: >
+      Fill the missing Gemini 2.0 Flash full-text rows in the Chapter 4 baseline
+      tables. Mirrors the gpt-4o-mini full-text config (eval-prompt full-text,
+      summaries, seed 42, 5 runs).
+    command: |
+      uv run paper gpt eval graph experiment \
+        --papers output/venus5/split/dev_100_balanced.json.zst \
+        --output output/eval_main/full_text_gemini_orc \
+        --runs 5 -m gemini-2.0-flash -n 100 --seed 42 \
+        --eval-prompt full-text --graph-prompt excerpts --linearisation topo
+    parameters:
+      dataset: "ORC dev_100_balanced (n=100) + PeerRead balanced_68 (n=68)"
+      model: "gemini-2.0-flash (gemini-2.0-flash-001)"
+      eval_prompt: "full-text"
+      seed: 42
+      runs: 5
+    metrics:
+      pearson: N/A
+      spearman: N/A
+      mae: N/A
+      rmse: N/A
+    total_cost: 0.0
+    conclusion: >
+      FAILED — model retired. Google returns HTTP 404 "gemini-2.0-flash-001 is no
+      longer available" for every request. Cannot reproduce the Gemini 2.0 Flash
+      full-text row on the same model used by the existing Gemini graph baselines.
+      Reported as N/A with footnote in labs/graphmind_ch4_recovery_report.md.
+      Partial output dir removed (no metrics produced).
