@@ -2,6 +2,8 @@
 
 import typer
 
+from paper.baselines import schnovel
+
 app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
     add_completion=False,
@@ -40,6 +42,8 @@ try:
     app.add_typer(sft_gen.app, name="sft-gen")
 except ImportError:
     pass
+
+app.add_typer(schnovel.app, name="schnovel")
 
 if __name__ == "__main__":
     app()
