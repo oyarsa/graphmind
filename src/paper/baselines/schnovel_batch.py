@@ -18,6 +18,7 @@ Both use the same sampled pairs as `schnovel run`, asked in both orders.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -28,7 +29,7 @@ from typing import Annotated
 import numpy as np  # noqa: TC002 (pydantic field types)
 import numpy.typing as npt  # noqa: TC002
 import typer
-from openai import OpenAI
+from openai import AsyncOpenAI, OpenAI, RateLimitError
 from pydantic import BaseModel, ConfigDict
 
 from paper.baselines.schnovel import (
@@ -108,6 +109,16 @@ class _BatchLine(_Lenient):
 
     custom_id: str
     response: _Response | None = None
+
+
+class _ChatMessage(_Lenient):
+    role: str
+    content: str
+
+
+class _RequestBody(_Lenient):
+    model: str
+    messages: list[_ChatMessage]
 
 
 class BatchInfo(BaseModel):
@@ -316,6 +327,75 @@ def collect(
     print(f"{len(answers)} answers saved; cost ${cost:.4f}")
     if info.method is Method.ZERO_SHOT and answers:
         print(f"Lenient accuracy (any lone 1/2): {lenient_correct / len(answers):.3f}")
+
+
+async def _run_direct(
+    requests: list[dict[str, object]], concurrency: int
+) -> list[tuple[str, str | None, int, int]]:
+    client = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
+    sem = asyncio.Semaphore(concurrency)
+
+    async def one(req: dict[str, object]) -> tuple[str, str | None, int, int]:
+        body = _RequestBody.model_validate(req["body"])
+        for attempt in range(8):
+            try:
+                async with sem:
+                    resp = await client.chat.completions.create(
+                        model=body.model,
+                        messages=[
+                            {"role": "system", "content": body.messages[0].content},
+                            {"role": "user", "content": body.messages[1].content},
+                        ],
+                    )
+                usage = resp.usage
+                return (
+                    str(req["custom_id"]),
+                    resp.choices[0].message.content,
+                    usage.prompt_tokens if usage else 0,
+                    usage.completion_tokens if usage else 0,
+                )
+            except RateLimitError:
+                await asyncio.sleep(min(60.0, 2.0 ** (attempt + 1)))
+        return str(req["custom_id"]), None, 0, 0
+
+    results = await asyncio.gather(*(one(r) for r in requests))
+    await client.close()
+    return list(results)
+
+
+@app.command(no_args_is_help=True)
+def run(
+    method: Annotated[Method, typer.Option(help="Method to run.")],
+    data_dir: Annotated[Path, typer.Option(help="SchNovel dataset directory.")],
+    output_dir: Annotated[Path, typer.Option(help="Where to save answers.")],
+    embeddings_dir: Annotated[
+        Path, typer.Option(help="Output of `schnovel embed` (RAG-Novelty only).")
+    ] = Path("output/baselines/schnovel/embeddings"),
+    per_cell: Annotated[int, typer.Option(help="Pairs per (year, gap) cell.")] = 20,
+    seed: Annotated[int, typer.Option(help="Sampling seed.")] = 0,
+    concurrency: Annotated[int, typer.Option(help="Parallel requests.")] = 32,
+) -> None:
+    """Send the same requests through the regular API (no 24-hour batch window)."""
+    dotenv.load_dotenv()
+    requests = build_requests(method, data_dir, embeddings_dir, per_cell, seed)
+    results = asyncio.run(_run_direct(requests, concurrency))
+    answers = [_to_answer(method, cid, content) for cid, content, _, _ in results]
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "answers.jsonl").write_text(
+        "".join(a.model_dump_json() + "\n" for a in answers)
+    )
+    tokens_in = sum(r[2] for r in results)
+    tokens_out = sum(r[3] for r in results)
+    cost = (
+        tokens_in * 2 * BATCH_PRICE_INPUT + tokens_out * 2 * BATCH_PRICE_OUTPUT
+    ) / 1e6
+    print(f"{len(answers)} answers saved; cost ${cost:.4f}")
+    if method is Method.ZERO_SHOT:
+        lenient = 0
+        for a in answers:
+            m = LENIENT_DIGIT.search(a.response or "")
+            lenient += ({"1": "X", "2": "Y"}.get(m.group(1)) if m else None) == a.gold
+        print(f"Lenient accuracy (any lone 1/2): {lenient / len(answers):.3f}")
 
 
 @app.callback()
