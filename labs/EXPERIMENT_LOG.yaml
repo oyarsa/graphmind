@@ -3814,3 +3814,43 @@ experiments:
     conclusion: >
       Corrected NovAScore Pearson 0.000 at 0.70 (equal-width bins). Threshold
       sweep 0.50-0.90: best 0.143 at 0.65. Fitted bins at 0.70: 0.201.
+
+  - date: "2026-11-30"
+    name: "viva_schnovel_rag_novelty_reproduction"
+    type: baseline
+    description: "RAG-Novelty reproduction on SchNovel (pairwise, original method)"
+    reason: >
+      Examiner item 9: check our RAG-Novelty reimplementation against the original
+      paper's results on its own benchmark (Lin, Peng & Fang 2025, Table 1, GPT-4o-mini).
+    command: |
+      uv run graphmind baselines schnovel embed --data-dir data/baselines/schnovel \
+        --output-dir output/baselines/schnovel/embeddings --per-cell 20 --seed 0 \
+        --model text-embedding-3-small --provider openai
+      uv run graphmind baselines schnovel run --data-dir data/baselines/schnovel \
+        --embeddings-dir output/baselines/schnovel/embeddings \
+        --output-dir output/baselines/schnovel/run_gpt4omini --per-cell 20 --seed 0 \
+        --model gpt-4o-mini --temperature 1.0 --concurrency 16
+      uv run graphmind baselines schnovel score --output-dir output/baselines/schnovel/run_gpt4omini
+    parameters:
+      dataset: "SchNovel, 20 pairs per (field, start year, gap) = 3,000 pairs, both orders"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API), temperature 1.0"
+      retrieval: "top-10 earlier corpus papers, exact cosine on text-embedding-3-small"
+      runs: 1
+    metrics:
+      pearson: N/A
+      spearman: N/A
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: {cs: 0.635, math: 0.555, physics: 0.590, qbio: 0.509, qfin: 0.489, stat: 0.623, overall: 0.567}
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: 3.2256
+    total_cost: 3.53
+    conclusion: >
+      Paper (GPT-4o-mini): cs 0.72, math 0.58, physics 0.62, q-bio 0.65, q-fin 0.73,
+      stat 0.68 (mean 0.66). Ours: mean 0.567, close on math/physics/stat but well below
+      on cs, q-bio and especially q-fin (-0.24). 3/6000 answers unparsed. Total cost
+      includes embeddings (~$0.30).
