@@ -353,7 +353,7 @@ def build_eval_command(
     cmd = [
         "uv",
         "run",
-        "paper",
+        "graphmind",
         "gpt",
         "eval",
         eval_type,

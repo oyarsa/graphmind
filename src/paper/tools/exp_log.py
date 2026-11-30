@@ -1,13 +1,13 @@
 """Experiment log management tool.
 
 Usage:
-    uv run paper tools explog stats
-    uv run paper tools explog stats --since 2025-01-14
-    uv run paper tools explog stats --type ablation
-    uv run paper tools explog summary
-    uv run paper tools explog summary --since 2025-01-14
-    uv run paper tools explog update
-    uv run paper tools explog update --output output/eval_orc
+    uv run graphmind tools explog stats
+    uv run graphmind tools explog stats --since 2025-01-14
+    uv run graphmind tools explog stats --type ablation
+    uv run graphmind tools explog summary
+    uv run graphmind tools explog summary --since 2025-01-14
+    uv run graphmind tools explog update
+    uv run graphmind tools explog update --output output/eval_orc
 """
 
 from collections import defaultdict
