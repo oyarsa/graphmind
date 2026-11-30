@@ -280,6 +280,65 @@ def compare(
         output.write_text(json.dumps(payload, indent=2) + "\n")
 
 
+def _fmt_p(p: float) -> str:
+    return "<0.001" if p < 0.001 else f"{p:.3f}"
+
+
+@app.command(no_args_is_help=True)
+def pvalues(
+    spec_path: SpecOption,
+    results_file: Annotated[
+        Path, typer.Option("--results", help="JSON written by `compare --output`.")
+    ],
+    latex: Annotated[bool, typer.Option(help="Print a LaTeX tabular too.")] = False,
+) -> None:
+    """Table of raw paired-permutation p-values against the reference row.
+
+    Rows follow the spec order (the results table order); one column per metric. Rows
+    that were skipped or not compared are left out.
+    """
+    payload = json.loads(results_file.read_text())
+    dataset: str = payload["dataset"]
+    results: dict[str, list[dict[str, object]]] = payload["results"]
+    order = [
+        r.name
+        for r in read_spec(spec_path).rows
+        if r.dataset == dataset and r.name in results
+    ]
+
+    def cells(name: str) -> list[str]:
+        by_metric = {str(r["metric"]): r for r in results[name]}
+        out: list[str] = []
+        for m in METRICS:
+            r = by_metric[m.value]
+            diff = float(str(r["difference"]))
+            ref_better = (diff > 0) == m.higher_is_better
+            mark = "" if ref_better or diff == 0 else "†"
+            out.append(_fmt_p(float(str(r["p_value"]))) + mark)
+        return out
+
+    print(f"p-values vs {payload['reference']} ({dataset}, paired permutation test,")
+    print(f"{payload['n_permutations']} permutations, uncorrected;")
+    print("† = the reference is worse than this row on that metric)\n")
+    print("| Model | " + " | ".join(m.value for m in METRICS) + " |")
+    print("|" + "---|" * (1 + len(METRICS)))
+    for name in order:
+        print(f"| {name} | " + " | ".join(cells(name)) + " |")
+
+    if latex:
+        print("\n\\begin{tabular}{l" + "r" * len(METRICS) + "}")
+        print("\\toprule")
+        print("Model & " + " & ".join(m.value.capitalize() for m in METRICS) + " \\\\")
+        print("\\midrule")
+        for name in order:
+            row = " & ".join(
+                c.replace("<", "$<$").replace("†", "$^\\dagger$") for c in cells(name)
+            )
+            print(f"{name} & {row} \\\\")
+        print("\\bottomrule")
+        print("\\end{tabular}")
+
+
 @app.command(no_args_is_help=True)
 def agreement(
     spec_path: SpecOption,
