@@ -2,7 +2,12 @@
 
 import typer
 
-from paper.baselines import novascore_tapdlnd, rag_novelty_original, schnovel
+from paper.baselines import (
+    novascore_tapdlnd,
+    rag_novelty_original,
+    sc4anm_repro,
+    schnovel,
+)
 
 app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
@@ -45,6 +50,7 @@ except ImportError:
 
 app.add_typer(schnovel.app, name="schnovel")
 app.add_typer(novascore_tapdlnd.app, name="nova-tapdlnd")
+app.add_typer(sc4anm_repro.app, name="sc4anm-repro")
 app.add_typer(rag_novelty_original.app, name="rag-novelty-original")
 
 if __name__ == "__main__":
