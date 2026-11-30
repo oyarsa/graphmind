@@ -186,6 +186,36 @@ def _query_papers(
     return total_queries
 
 
+def _paper_key(title: str, conference: str | None) -> tuple[str, str]:
+    return " ".join(title.lower().split()), (conference or "").lower()
+
+
+def filter_to_eval_set(
+    papers: Sequence[gpt.PaperWithACUs[s2.PaperWithS2Refs]], eval_file: Path
+) -> list[gpt.PaperWithACUs[s2.PaperWithS2Refs]]:
+    """Keep the papers that appear in `eval_file`, matched by title and conference.
+
+    Matching on the conference as well disambiguates titles that appear in several
+    venues with different ACUs.
+
+    Raises:
+        ValueError: if some evaluation papers have no match.
+    """
+    eval_papers = gpt.PromptResult.unwrap(
+        load_data(eval_file, gpt.PromptResult[gpt.PaperWithRelatedSummary])
+    )
+    wanted = {
+        _paper_key(p.paper.paper.title, p.paper.paper.conference) for p in eval_papers
+    }
+    kept = [
+        p for p in papers if _paper_key(p.paper.title, p.paper.conference) in wanted
+    ]
+    found = {_paper_key(p.paper.title, p.paper.conference) for p in kept}
+    if missing := wanted - found:
+        raise ValueError(f"{len(missing)} evaluation papers have no ACUs: {missing}")
+    return kept
+
+
 @app.command(no_args_is_help=True)
 def query(
     db_dir: Annotated[
@@ -216,6 +246,14 @@ def query(
     batch_size: Annotated[
         int, typer.Option(help="Size of batches when processing papers.")
     ] = 100,
+    only_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--only",
+            help="Evaluation file (`PaperWithRelatedSummary`). If given, query only the"
+            " papers it contains, matched by normalised title and conference.",
+        ),
+    ] = None,
 ) -> None:
     """Query the vector database with sentences from the papers ACUs.
 
@@ -235,6 +273,9 @@ def query(
     papers = gpt.PromptResult.unwrap(
         load_data(input_file, gpt.PromptResult[gpt.PaperWithACUs[s2.PaperWithS2Refs]])
     )
+    if only_file is not None:
+        papers = filter_to_eval_set(papers, only_file)
+        logger.info(f"Kept {len(papers)} papers from the evaluation set {only_file}")
     rng = random.Random(0)
     papers = sample(papers, limit_papers, rng)
 
