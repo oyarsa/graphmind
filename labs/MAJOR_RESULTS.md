@@ -6,6 +6,57 @@ This file contains summary tables comparing different configurations across data
 
 ---
 
+2026-11-30 Viva Chapter 4: reproductions, corrections and significance tests
+-----------------------------------------------------------------------------
+
+Work for the viva corrections (examiner items 8 and 9). Details in
+`labs/EXPERIMENT_LOG.yaml` (`viva_*` entries) and `labs/ch4_stats/`.
+
+### Reproductions of reimplemented baselines on their original data (item 9)
+
+| Baseline | Benchmark | Ours | Original paper | Verdict |
+|---|---|---|---|---|
+| NovAScore (CosSim) | TAP-DLND 1.0, Point-Biserial | 0.529 | 0.545 | Faithful |
+| NovAScore (NLI) | TAP-DLND 1.0, Point-Biserial | 0.588 (gpt-4o-mini) | 0.626 (GPT-4o) | Faithful |
+| SC4ANM (LLM, IRD) | ICLR 2022-23, 3 classes | acc 0.347, Pearson 0.182 | acc 0.292, Pearson 0.021 | At or above |
+| SchNovel zero-shot | SchNovel, mean accuracy | 0.589 | 0.58 | Setup matches |
+| RAG-Novelty | SchNovel, mean accuracy | 0.567 [0.551, 0.584] | 0.66 | Reported gain over zero-shot not reproduced |
+
+### Corrections to the thesis Chapter 4 tables
+
+- NovAScore was evaluated on the wrong papers. On the evaluation sets: SciNova Pearson
+  **0.038** (thesis 0.189), PeerRead **0.000** (thesis 0.227).
+- "GPT-4o" prompting rows are gpt-4o-mini (the Azure "gpt-4o-mini" deployment serves
+  gpt-4.1-mini, and "gpt-4o" serves gpt-5.1; neither was used for these results).
+- PeerRead gold is the median-originality review's binned recommendation (1-4), not
+  ORIGINALITY; 25 ICLR SciNova papers use the same rule.
+- Corrected MAE/RMSE for SciMON, RAG-Novelty and NovAScore; Gemini PeerRead MAE/RMSE
+  were swapped between Search and GraphMind.
+
+### Significance (item 8), SciNova Pearson vs GraphMind GPT-4o-mini (two-sided paired permutation)
+
+| Row | p |
+|---|---|
+| SciMON | 0.099 |
+| Search GPT-4o | 0.074 |
+| SC4ANM | 0.038 |
+| NovAScore | 0.007 |
+| RAG-Novelty | 0.002 |
+| Abstract-only GPT-4o-mini | 0.002 |
+| H.G. + Citation (ablation) | 0.319 |
+
+Full tables: `labs/ch4_stats/tables.md`, `labs/ch4_stats/pvalues_{orc,peerread}.md`.
+
+### Other analyses
+
+- Reviewer-agreement ceiling (one reviewer vs the others, Pearson): SciNova 0.596,
+  PeerRead 0.606.
+- Rationale tournament (3 players, gpt-4o-mini judge, 75 papers): GraphMind first on all
+  five metrics; beats Abstract-only on all (p < 0.001), and Human on Faithfulness,
+  Factuality and Contributions but not on Clarity or Specificity.
+
+---
+
 2026-04-08 CSAbstruct Abstract Splitting Evaluation
 ----------------------------------------------------
 
