@@ -82,6 +82,10 @@ class RowSpec(_Lenient):
         NovaBins,
         Field(description="NovAScore only: rating bins from the file or fitted."),
     ] = NovaBins.FILE
+    compare: Annotated[
+        bool,
+        Field(description="Include in significance tests (false: summary only)."),
+    ] = True
 
 
 class DatasetSpec(_Lenient):

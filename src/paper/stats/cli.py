@@ -69,6 +69,8 @@ OutputOption = Annotated[
 ]
 
 METRICS = list(Metric)
+MIN_SHARED_PAPERS = 10
+"""Rows sharing fewer papers with the reference are not tested."""
 
 
 def _load(
@@ -201,7 +203,9 @@ def compare(
     others = [
         r
         for r in rows
-        if r.spec.name != reference and (not rows_filter or r.spec.name in rows_filter)
+        if r.spec.name != reference
+        and r.spec.compare
+        and (not rows_filter or r.spec.name in rows_filter)
     ]
 
     results: dict[str, list[PairedResult]] = {}
@@ -219,6 +223,9 @@ def compare(
             continue
         other_mean = mean_predictions(run_predictions(row, gold))
         ids = [i for i in eval_set.ids if i in ref_mean and i in other_mean]
+        if len(ids) < MIN_SHARED_PAPERS:
+            skipped[row.spec.name] = f"only {len(ids)} papers shared with the reference"
+            continue
         y = [float(gold[i]) for i in ids]
         results[row.spec.name] = paired_permutation_test(
             y,
