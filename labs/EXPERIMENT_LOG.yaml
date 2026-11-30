@@ -3854,3 +3854,41 @@ experiments:
       stat 0.68 (mean 0.66). Ours: mean 0.567, close on math/physics/stat but well below
       on cs, q-bio and especially q-fin (-0.24). 3/6000 answers unparsed. Total cost
       includes embeddings (~$0.30).
+
+  - date: "2026-11-30"
+    name: "viva_sc4anm_llm_reproduction"
+    type: baseline
+    description: "SC4ANM LLM experiment reproduced on ICLR 2022-23 papers (IRD sections)"
+    reason: >
+      Examiner item 9: check our SC4ANM baseline against the original paper's LLM result.
+      Follows the original llm_predict/gpt_test.py (3 TNS classes, original prompt,
+      IRD text preprocessed and truncated to 10k tokens, 5 runs, majority vote).
+    command: |
+      uv run graphmind baselines sc4anm-repro run \
+        --papers tmp/ch4-transfer/output/baselines/novelty_acu_87.json.zst \
+        --output-dir output/baselines/sc4anm_repro/gpt4omini --runs 5
+      uv run graphmind baselines sc4anm-repro score --output-dir output/baselines/sc4anm_repro/gpt4omini
+    parameters:
+      dataset: "SciNova ICLR 2022-23 novelty subset with all IRD sections: 75 of 87 papers (26/25/24 per class)"
+      model: "gpt-4o-mini-2024-07-18 (OpenAI API), temperature 1.0, max_tokens 50"
+      sections: "heading heuristic (original SciBERT classifier unavailable)"
+      runs: 5
+    metrics:
+      pearson: 0.1824
+      spearman: 0.1826
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: 0.3467
+      acc_pm1: N/A
+      f1: {weighted: 0.2432}
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.064
+      kendall: 0.1722
+    total_cost: 0.3196
+    conclusion: >
+      Paper (IRD, majority vote): GPT-4o acc 0.2917, weighted F1 0.2296, Pearson 0.0207;
+      GPT-3.5 acc 0.2583, Pearson -0.1129. Our reproduction is at or above the paper on
+      every metric. The model predicts "highly novel" for 59/75 papers, so the original
+      prompting setup is weak in itself; our SC4ANM baseline is not handicapped.
