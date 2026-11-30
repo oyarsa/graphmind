@@ -1,0 +1,353 @@
+# Rows of the thesis Chapter 4 results tables (Tables 4.4, 4.5 and the ablation table)
+# for `paper stats`. Paths are globs relative to `--root` (the copied `output/` dir).
+#
+#   uv run graphmind stats summary --spec labs/ch4_stats_rows.toml --root <output> --dataset orc
+#   uv run graphmind stats compare --spec labs/ch4_stats_rows.toml --root <output> \
+#       --dataset orc --reference "GraphMind GPT-4o-mini"
+#
+# Gold: every row is scored against `PeerReadPaper.rating` from the evaluation set (the
+# gold used by the prompting pipelines). Rows marked "[thesis]" are the original SFT
+# outputs trained on a different gold; "[gold=rating]" rows are their retrained
+# replacements.
+
+[datasets.orc]
+eval = "venus5/split/dev_100_balanced.json.zst"
+
+[datasets.peerread]
+# The file holds 70 papers. Prompting runs used 68 of them (not exactly the first 68),
+# SFT/SC4ANM/RAG/SciMON used all 70. Each row is scored on the papers it has; paired
+# tests use the papers both rows share.
+eval = "new_peerread/peter_summarised/balanced_68.json.zst"
+
+# =============================================================================
+# SciNova (ORC), Table 4.4
+# =============================================================================
+
+[[rows]]
+name = "NovAScore"
+dataset = "orc"
+kind = "novascore"
+paths = ["baselines/novascore_orc_t060/result.json.zst"]
+
+[[rows]]
+name = "NovAScore (fitted bins)"
+dataset = "orc"
+kind = "novascore"
+bins = "fitted"
+paths = ["baselines/novascore_orc_t060/result.json.zst"]
+
+[[rows]]
+name = "SciMON"
+dataset = "orc"
+kind = "scimon"
+paths = ["baselines/scimon_orc/run_*/result.json.zst"]
+
+[[rows]]
+name = "SC4ANM"
+dataset = "orc"
+kind = "prompting"
+paths = ["baselines/sc4anm/orc_100_final/run_*/result.json.zst"]
+
+[[rows]]
+name = "RAG-Novelty"
+dataset = "orc"
+kind = "prompting"
+paths = ["baselines/rag_novelty/orc_100_experiment/run_*/result.json.zst"]
+
+[[rows]]
+name = "Abstract-only Llama"
+dataset = "orc"
+kind = "sft-cls"
+paths = [
+  "baselines/llama_orc_llama_orc_seed47/predictions.json.zst",
+  "baselines/llama_orc_llama_orc_seed49/predictions.json.zst",
+  "baselines/llama_orc_llama_orc_seed53/predictions.json.zst",
+  "baselines/llama_orc_llama_orc_seed57/predictions.json.zst",
+  "baselines/llama_orc_llama_orc_seed60/predictions.json.zst",
+]
+
+[[rows]]
+name = "Abstract-only Qwen [thesis]"
+dataset = "orc"
+kind = "sft-gen"
+paths = ["baselines/llama_gen_orc_qwen_gen_basic_orc_seed4[2-6]/predictions.json.zst"]
+
+[[rows]]
+name = "Abstract-only Qwen [gold=rating]"
+dataset = "orc"
+kind = "sft-gen"
+paths = ["baselines/llama_gen_orc_qwen_gen_basic_orc_seed4[2-6]_gold-rating/predictions.json.zst"]
+
+[[rows]]
+name = "Abstract-only GPT-4o-mini"
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_orc/ablation_sans/run_*/result.json.zst"]
+
+[[rows]]
+name = "Abstract-only Gemini"
+dataset = "orc"
+kind = "prompting"
+paths = ["baselines/gemini/gemini-2_0-flash_sans_balanced_orc_seed4[2-6]/result.json.zst"]
+
+[[rows]]
+name = "Full-text Llama [thesis]"
+dataset = "orc"
+kind = "sft-gen"
+paths = ["baselines/llama_gen_fulltext_orc_infer/predictions.json.zst"]
+
+[[rows]]
+name = "Full-text Llama [gold=rating]"
+dataset = "orc"
+kind = "sft-gen"
+paths = [
+  "baselines/llama_gen_fulltext_orc_infer_gold-rating/predictions.json.zst",
+  "baselines/llama_gen_fulltext_orc_gold-rating/predictions.json.zst",
+]
+
+[[rows]]
+name = "Full-text Qwen [thesis]"
+dataset = "orc"
+kind = "sft-gen"
+paths = ["baselines/qwen_gen_fulltext_abstracts_orc/predictions.json.zst"]
+
+[[rows]]
+name = "Full-text Qwen [gold=rating]"
+dataset = "orc"
+kind = "sft-gen"
+paths = ["baselines/qwen_gen_fulltext_abstracts_orc_gold-rating/predictions.json.zst"]
+
+[[rows]]
+name = "Full-text GPT-4o-mini"
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_main/full_text_orc/run_*/result.json.zst"]
+
+[[rows]]
+name = "Search GPT-4o"
+dataset = "orc"
+kind = "prompting"
+paths = ["baselines/search/gpt-4o-search_orc_seed4[2-6]/result.json.zst"]
+
+[[rows]]
+name = "Search Gemini"
+dataset = "orc"
+kind = "prompting"
+paths = ["baselines/search/gemini-2_0-flash_orc_seed4[2-6]/result.json.zst"]
+
+[[rows]]
+name = "GraphMind Llama"
+dataset = "orc"
+kind = "sft-gen"
+paths = ["baselines/llama_gen_graph_orc_llama_gen_graph_seed4[2-6]/predictions.json.zst"]
+
+[[rows]]
+name = "GraphMind Qwen"
+dataset = "orc"
+kind = "sft-gen"
+paths = [
+  "baselines/llama_gen_graph_orc_qwen3_32b_graph_a100_lr1e4/predictions.json.zst",
+  "baselines/llama_gen_graph_orc_qwen3_32b_graph_a100_lr1e4_seed4[3-6]/predictions.json.zst",
+]
+
+[[rows]]
+name = "GraphMind GPT-4o-mini"
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_orc/ablation_full_no_demos/run_*/result.json.zst"]
+
+[[rows]]
+name = "GraphMind Gemini"
+dataset = "orc"
+kind = "prompting"
+paths = ["baselines/gemini/gemini-2_0-flash_graph_orc_seed4[2-6]/result.json.zst"]
+
+# Ablation (GPT-4o-mini). "Abstract only" and "GraphMind" are the rows above.
+
+[[rows]]
+name = "Ablation: Abs. + Related G."
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_orc/ablation_related_v6/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: Full-text only"
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_main/full_text_only_orc/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: F.T. + Related G."
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_main/full_text_raw_abstracts_orc/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: H.G. only"
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_orc/ablation_norel/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: H.G. + Citation"
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_orc/ablation_citations/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: H.G. + Semantic"
+dataset = "orc"
+kind = "prompting"
+paths = ["eval_orc/ablation_semantic_v2/run_*/result.json.zst"]
+
+# =============================================================================
+# PeerRead, Table 4.5 (balanced_68 holds 70 papers; see [datasets.peerread])
+# =============================================================================
+
+[[rows]]
+name = "NovAScore"
+dataset = "peerread"
+kind = "novascore"
+paths = ["baselines/novascore_peerread_t070/result.json.zst"]
+
+[[rows]]
+name = "NovAScore (fitted bins)"
+dataset = "peerread"
+kind = "novascore"
+bins = "fitted"
+paths = ["baselines/novascore_peerread_t070/result.json.zst"]
+
+[[rows]]
+name = "SciMON"
+dataset = "peerread"
+kind = "scimon"
+paths = ["baselines/scimon_peerread/run_*/result.json.zst"]
+
+[[rows]]
+name = "SC4ANM"
+dataset = "peerread"
+kind = "prompting"
+paths = ["baselines/sc4anm/peerread_68_final/run_*/result.json.zst"]
+
+[[rows]]
+name = "RAG-Novelty"
+dataset = "peerread"
+kind = "prompting"
+paths = ["baselines/rag_novelty/peerread_68_experiment/run_*/result.json.zst"]
+
+[[rows]]
+name = "Abstract-only Llama"
+dataset = "peerread"
+kind = "sft-cls"
+paths = [
+  "baselines/llama_peerread_llama_peerread_seed42/predictions.json.zst",
+  "baselines/llama_peerread_llama_peerread_seed45/predictions.json.zst",
+  "baselines/llama_peerread_llama_peerread_seed46/predictions.json.zst",
+  "baselines/llama_peerread_llama_peerread_seed48/predictions.json.zst",
+  "baselines/llama_peerread_llama_peerread_seed50/predictions.json.zst",
+]
+
+[[rows]]
+name = "Abstract-only Qwen [thesis]"
+dataset = "peerread"
+kind = "sft-gen"
+paths = ["baselines/llama_gen_peerread_qwen_gen_basic_peerread_seed4[2-6]/predictions.json.zst"]
+
+[[rows]]
+name = "Abstract-only Qwen [gold=rating]"
+dataset = "peerread"
+kind = "sft-gen"
+paths = ["baselines/llama_gen_peerread_qwen_gen_basic_peerread_seed4[2-6]_gold-rating/predictions.json.zst"]
+
+[[rows]]
+name = "Abstract-only GPT-4o-mini"
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_peerread/ablation_sans/run_*/result.json.zst"]
+
+[[rows]]
+name = "Abstract-only Gemini"
+dataset = "peerread"
+kind = "prompting"
+paths = ["baselines/gemini/gemini-2_0-flash_sans_balanced_peerread_seed4[2-6]/result.json.zst"]
+
+[[rows]]
+name = "Full-text GPT-4o-mini"
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_main/full_text_peerread/run_*/result.json.zst"]
+
+[[rows]]
+name = "Search GPT-4o"
+dataset = "peerread"
+kind = "prompting"
+paths = ["baselines/search/gpt-4o-search_peerread_seed4[2-6]/result.json.zst"]
+
+[[rows]]
+name = "Search Gemini"
+dataset = "peerread"
+kind = "prompting"
+paths = ["baselines/search/gemini-2_0-flash_peerread_seed4[2-6]/result.json.zst"]
+
+[[rows]]
+name = "GraphMind Llama"
+dataset = "peerread"
+kind = "sft-gen"
+paths = ["baselines/llama_gen_graph_peerread_llama_gen_graph_seed4[2-6]/predictions.json.zst"]
+
+[[rows]]
+name = "GraphMind Qwen"
+dataset = "peerread"
+kind = "sft-gen"
+paths = [
+  "baselines/llama_gen_graph_peerread_qwen3_32b_graph_a100_lr1e4/predictions.json.zst",
+  "baselines/llama_gen_graph_peerread_qwen3_32b_graph_a100_lr1e4_seed4[3-6]/predictions.json.zst",
+]
+
+[[rows]]
+name = "GraphMind GPT-4o-mini"
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_peerread/ablation_full_no_demos/run_*/result.json.zst"]
+
+[[rows]]
+name = "GraphMind Gemini"
+dataset = "peerread"
+kind = "prompting"
+paths = ["baselines/gemini/gemini-2_0-flash_graph_peerread_seed4[2-6]/result.json.zst"]
+
+[[rows]]
+name = "Ablation: Abs. + Related G."
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_peerread/ablation_related_no_demos/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: Full-text only"
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_main/full_text_only_peerread/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: F.T. + Related G."
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_main/full_text_raw_abstracts_peerread/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: H.G. only"
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_peerread/ablation_norel_no_demos/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: H.G. + Citation"
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_peerread/ablation_citations_no_demos/run_*/result.json.zst"]
+
+[[rows]]
+name = "Ablation: H.G. + Semantic"
+dataset = "peerread"
+kind = "prompting"
+paths = ["eval_peerread/ablation_semantic_no_demos/run_*/result.json.zst"]
