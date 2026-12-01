@@ -62,7 +62,8 @@ significantly higher than every row (largest p: GraphMind GPT-4o-mini 0.015, Abs
 Llama 0.007). The PeerRead ablation rows are still tested against GraphMind GPT-4o-mini,
 the full model they ablate (H.G. + Citation 0.217, H.G. + Semantic 0.897 not significant).
 
-Full tables: `labs/ch4_stats/tables.md`, `labs/ch4_stats/pvalues_{orc,peerread}.md`.
+Full tables: `labs/ch4_stats/tables.md`, `labs/ch4_stats/pvalues_{orc,peerread}.md`;
+appendix tables in the thesis layout: `labs/ch4_stats/appendix_tables.md`.
 
 ### Other analyses
 

@@ -4254,9 +4254,11 @@ experiments:
         --dataset peerread --reference "GraphMind Gemini" --row <Table 4.5 rows> \
         --output labs/ch4_stats/compare_peerread.json
       uv run graphmind stats compare ... --dataset peerread --reference "GraphMind GPT-4o-mini" \
-        --row <ablation rows> --output labs/ch4_stats/compare_peerread_ablation.json
+        --row "Abstract-only GPT-4o-mini" --row <ablation rows> \
+        --output labs/ch4_stats/compare_peerread_ablation.json
       uv run graphmind stats pvalues --spec labs/ch4_stats_rows.toml --results <each> --latex
       python3 tmp/ch4_make_tables.py   # labs/ch4_stats/tables.md
+      python3 tmp/ch4_appendix.py      # labs/ch4_stats/appendix_tables.md (thesis layout)
     parameters:
       reference: "GraphMind Gemini (PeerRead run-averaged Pearson 0.767 on 70 papers)"
       permutations: 10000

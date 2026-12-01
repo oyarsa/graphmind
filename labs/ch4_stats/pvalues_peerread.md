@@ -52,6 +52,7 @@ p-values vs GraphMind GPT-4o-mini (peerread, paired permutation test,
 
 | Model | pearson | spearman | mae | rmse |
 |---|---|---|---|---|
+| Abstract-only GPT-4o-mini | <0.001 | <0.001 | 0.473 | 0.145 |
 | Ablation: Abs. + Related G. | 0.042 | 0.016 | 0.001† | 0.003† |
 | Ablation: Full-text only | 0.003 | 0.009 | <0.001 | <0.001 |
 | Ablation: F.T. + Related G. | <0.001 | <0.001 | <0.001 | <0.001 |
@@ -63,6 +64,7 @@ p-values vs GraphMind GPT-4o-mini (peerread, paired permutation test,
 \toprule
 Model & Pearson & Spearman & Mae & Rmse \\
 \midrule
+Abstract-only GPT-4o-mini & $<$0.001 & $<$0.001 & 0.473 & 0.145 \\
 Ablation: Abs. + Related G. & 0.042 & 0.016 & 0.001$^\dagger$ & 0.003$^\dagger$ \\
 Ablation: Full-text only & 0.003 & 0.009 & $<$0.001 & $<$0.001 \\
 Ablation: F.T. + Related G. & $<$0.001 & $<$0.001 & $<$0.001 & $<$0.001 \\
