@@ -4060,4 +4060,183 @@ experiments:
       MAE/RMSE differences are significant more often. PeerRead: significant against most
       baselines, not against NovAScore with fitted bins, Search Gemini, H.G.+Citation/Semantic.
       Results in labs/ch4_stats/{compare,pvalues}_*.{json,md} and tables.md. SFT rows are
-      to be added after the seed-42 retrains (pending).
+      added on 2026-12-01 (see viva_sft_rescoring_and_final_permutation_tests).
+
+  - date: "2026-12-01"
+    name: "viva_sft_qwen_abstract_orc_seed42_gold_rating"
+    type: baseline
+    description: "Qwen3-32B generative SFT, Abstract-only, SciNova, seed 42, gold=rating"
+    reason: >
+      Examiner item 8: significance tests need per-paper SFT predictions scored against
+      the shared gold (PeerReadPaper.rating). One seed per row (user decision, 2026-11-30).
+    command: |
+      fleche run train_gen --env DATASET=orc --env CONFIG=qwen_gen_basic_orc --env SEED=42 --env GOLD=rating --memory 64G
+    parameters:
+      dataset: "SciNova (ORC) test, 100 papers"
+      fleche_job: "train_gen-20261201-065630-196-mnjp"
+      gold: "rating"
+    metrics:
+      pearson: 0.2624
+      spearman: 0.2552
+      mae: 0.56
+      mse: 0.6
+      rmse: 0.7746
+      accuracy: 0.46
+      acc_pm1: 0.98
+      f1: 0.2459
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      Predictions identical to the thesis seed-42 run (only the stored test gold differs): training labels are the same under both golds.
+  - date: "2026-12-01"
+    name: "viva_sft_qwen_abstract_peerread_seed42_gold_rating"
+    type: baseline
+    description: "Qwen3-32B generative SFT, Abstract-only, PeerRead, seed 42, gold=rating"
+    reason: >
+      Examiner item 8: significance tests need per-paper SFT predictions scored against
+      the shared gold (PeerReadPaper.rating). One seed per row (user decision, 2026-11-30).
+    command: |
+      fleche run train_gen --env DATASET=peerread --env CONFIG=qwen_gen_basic_peerread --env SEED=42 --env GOLD=rating --memory 64G
+    parameters:
+      dataset: "PeerRead test, 70 papers"
+      fleche_job: "train_gen-20261201-032520-694-mtx7"
+      gold: "rating"
+    metrics:
+      pearson: 0.1821
+      spearman: 0.1968
+      mae: 0.5143
+      mse: 0.6
+      rmse: 0.7746
+      accuracy: 0.5286
+      acc_pm1: 0.9571
+      f1: 0.2683
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      65/70 predictions identical to the thesis seed-42 run; rescored, the thesis file gives Pearson 0.195 / MAE 0.500 against the same gold. Differences are GPU non-determinism (training labels are identical).
+  - date: "2026-12-01"
+    name: "viva_sft_llama_abstract_peerread_seed42"
+    type: baseline
+    description: "Llama-3.1-8B SFT classifier, Abstract-only, PeerRead, seed 42 (gold already rating)"
+    reason: >
+      Examiner item 8: significance tests need per-paper SFT predictions scored against
+      the shared gold (PeerReadPaper.rating). One seed per row (user decision, 2026-11-30).
+    command: |
+      fleche run train --env DATASET=peerread --env CONFIG=llama_peerread --env SEED=42 --memory 64G  (workspace graphmind-sft-1c61f5c)
+    parameters:
+      dataset: "PeerRead test, 70 papers"
+      fleche_job: "train-20261201-065749-713-trf9"
+      gold: "rating"
+    metrics:
+      pearson: 0.1622
+      spearman: 0.2903
+      mae: 0.4429
+      mse: 0.6714
+      rmse: 0.8194
+      accuracy: 0.6571
+      acc_pm1: 0.9143
+      f1: 0.2225
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      Thesis outputs for this row are lost (thesis: 0.284 +- 0.096, best 5 of a 10-seed sweep); this single run is the only per-paper data for the significance test.
+  - date: "2026-12-01"
+    name: "viva_sft_llama_fulltext_orc_gold_rating"
+    type: baseline
+    description: "Llama-3.1-8B generative SFT, Full-text, SciNova, gold=rating"
+    reason: >
+      Examiner item 8: significance tests need per-paper SFT predictions scored against
+      the shared gold (PeerReadPaper.rating). One seed per row (user decision, 2026-11-30).
+    command: |
+      fleche run train_gen_fulltext --env DATASET=orc --env CONFIG=llama_gen_fulltext --env GOLD=rating --memory 64G --time 12:00:00
+    parameters:
+      dataset: "SciNova (ORC) test, 100 papers"
+      fleche_job: "train_gen_fulltext-20261201-071755-819-3141"
+      gold: "rating"
+    metrics:
+      pearson: -0.1238
+      spearman: -0.1516
+      mae: 0.76
+      mse: 1.12
+      rmse: 1.0583
+      accuracy: 0.36
+      acc_pm1: 0.93
+      f1: 0.1108
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      Predictions identical to the thesis run (llama_gen_fulltext_orc_infer). Earlier attempts: CUDA 'invalid program counter' on arc-hpc-comp040 (node-specific) and a 4 h timeout from memory thrashing with the default 1-2 GB RAM.
+  - date: "2026-12-01"
+    name: "viva_sft_qwen_fulltext_orc_gold_rating"
+    type: baseline
+    description: "Qwen3-32B generative SFT, Full-text (abstracts of related papers), SciNova, gold=rating"
+    reason: >
+      Examiner item 8: significance tests need per-paper SFT predictions scored against
+      the shared gold (PeerReadPaper.rating). One seed per row (user decision, 2026-11-30).
+    command: |
+      fleche run train_gen_fulltext --env DATASET=orc --env CONFIG=qwen_gen_fulltext_abstracts --env GOLD=rating
+    parameters:
+      dataset: "SciNova (ORC) test, 100 papers"
+      fleche_job: "train_gen_fulltext-20261130-191448-997-oxiw"
+      gold: "rating"
+    metrics:
+      pearson: 0.188
+      spearman: 0.1649
+      mae: 0.65
+      mse: 0.71
+      rmse: 0.8426
+      accuracy: 0.38
+      acc_pm1: 0.97
+      f1: 0.1717
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      Predictions identical to the thesis run (qwen_gen_fulltext_abstracts_orc).
+  - date: "2026-12-01"
+    name: "viva_sft_rescoring_and_final_permutation_tests"
+    type: analysis
+    description: "Rescore thesis SFT outputs on the shared gold; final permutation tests with SFT rows"
+    reason: >
+      The thesis SFT rows used the originality gold; all other rows use the rating. Check
+      whether retraining is needed, then add the SFT rows to the significance tests.
+    command: |
+      uv run graphmind stats compare --spec labs/ch4_stats_rows.toml --root tmp/ch4-transfer/output \
+        --dataset {orc,peerread} --reference "GraphMind GPT-4o-mini" --permutations 10000 \
+        --output labs/ch4_stats/compare_{orc,peerread}.json
+      uv run graphmind stats pvalues --spec labs/ch4_stats_rows.toml \
+        --results labs/ch4_stats/compare_{orc,peerread}.json --latex
+      python3 tmp/ch4_make_tables.py   # labs/ch4_stats/tables.md
+    parameters:
+      finding: "the gold choice changes only test labels (SciNova 11/100, PeerRead 66/70); training labels identical (0/200, 0/70)"
+      rows: "SFT [thesis] rows flagged training_gold_matches and rescored; seed-42 retrains kept as summary-only rows"
+    metrics:
+      pearson: N/A
+      spearman: N/A
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: N/A
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      Retraining was unnecessary: seed-42 retrains reproduce the thesis predictions
+      (identical on SciNova, 65/70 on PeerRead). Rescored SciNova Pearson: Abstract-only
+      Qwen 0.214 (thesis 0.173), Full-text Llama -0.124 (-0.150), Full-text Qwen 0.188
+      (0.175); PeerRead Abstract-only Qwen 0.089 (0.069). GraphMind GPT-4o-mini's Pearson
+      is significantly higher than Full-text Llama (p 0.002) but not than Abstract-only
+      Llama/Qwen (0.35/0.36) or Full-text Qwen (0.16) on SciNova; PeerRead Abstract-only
+      Qwen p 0.053, Llama 0.081. All other p-values are unchanged.

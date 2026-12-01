@@ -6,9 +6,13 @@
 #       --dataset orc --reference "GraphMind GPT-4o-mini"
 #
 # Gold: every row is scored against `PeerReadPaper.rating` from the evaluation set (the
-# gold used by the prompting pipelines). Rows marked "[thesis]" are the original SFT
-# outputs trained on a different gold; "[gold=rating]" rows are their retrained
-# replacements.
+# gold used by the prompting pipelines). The generative SFT outputs (Qwen, Llama
+# full-text) were trained with the originality gold. That choice changes only *test*
+# labels (SciNova 11/100, PeerRead 66/70); training labels are identical (0/200 and
+# 0/70), so these rows set `training_gold_matches` and are rescored. Retraining seed 42
+# with `--gold rating` (2026-12-01) confirmed it: identical predictions on SciNova, 65/70
+# identical on PeerRead (GPU non-determinism). The "[retrain…]" rows keep those
+# retrains for the summary only.
 
 [datasets.orc]
 eval = "venus5/split/dev_100_balanced.json.zst"
@@ -80,13 +84,15 @@ paths = [
 ]
 
 [[rows]]
-name = "Abstract-only Qwen [thesis]"
+name = "Abstract-only Qwen"
+training_gold_matches = true
 dataset = "orc"
 kind = "sft-gen"
 paths = ["baselines/llama_gen_orc_qwen_gen_basic_orc_seed4[2-6]/predictions.json.zst"]
 
 [[rows]]
-name = "Abstract-only Qwen [gold=rating]"
+name = "Abstract-only Qwen [retrain seed 42]"
+compare = false
 dataset = "orc"
 kind = "sft-gen"
 paths = ["baselines/llama_gen_orc_qwen_gen_basic_orc_seed4[2-6]_gold-rating/predictions.json.zst"]
@@ -104,13 +110,15 @@ kind = "prompting"
 paths = ["baselines/gemini/gemini-2_0-flash_sans_balanced_orc_seed4[2-6]/result.json.zst"]
 
 [[rows]]
-name = "Full-text Llama [thesis]"
+name = "Full-text Llama"
+training_gold_matches = true
 dataset = "orc"
 kind = "sft-gen"
 paths = ["baselines/llama_gen_fulltext_orc_infer/predictions.json.zst"]
 
 [[rows]]
-name = "Full-text Llama [gold=rating]"
+name = "Full-text Llama [retrain]"
+compare = false
 dataset = "orc"
 kind = "sft-gen"
 paths = [
@@ -119,13 +127,15 @@ paths = [
 ]
 
 [[rows]]
-name = "Full-text Qwen [thesis]"
+name = "Full-text Qwen"
+training_gold_matches = true
 dataset = "orc"
 kind = "sft-gen"
 paths = ["baselines/qwen_gen_fulltext_abstracts_orc/predictions.json.zst"]
 
 [[rows]]
-name = "Full-text Qwen [gold=rating]"
+name = "Full-text Qwen [retrain]"
+compare = false
 dataset = "orc"
 kind = "sft-gen"
 paths = ["baselines/qwen_gen_fulltext_abstracts_orc_gold-rating/predictions.json.zst"]
@@ -274,13 +284,15 @@ paths = [
 ]
 
 [[rows]]
-name = "Abstract-only Qwen [thesis]"
+name = "Abstract-only Qwen"
+training_gold_matches = true
 dataset = "peerread"
 kind = "sft-gen"
 paths = ["baselines/llama_gen_peerread_qwen_gen_basic_peerread_seed4[2-6]/predictions.json.zst"]
 
 [[rows]]
-name = "Abstract-only Qwen [gold=rating]"
+name = "Abstract-only Qwen [retrain seed 42]"
+compare = false
 dataset = "peerread"
 kind = "sft-gen"
 paths = ["baselines/llama_gen_peerread_qwen_gen_basic_peerread_seed4[2-6]_gold-rating/predictions.json.zst"]

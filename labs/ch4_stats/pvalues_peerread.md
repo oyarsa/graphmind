@@ -10,6 +10,8 @@ p-values vs GraphMind GPT-4o-mini (peerread, paired permutation test,
 | SC4ANM | 0.001 | 0.009 | <0.001 | <0.001 |
 | RAG-Novelty | <0.001 | <0.001 | 0.003† | 0.013† |
 | RAG-Novelty (original context) | 0.002 | 0.004 | 0.727† | 0.951† |
+| Abstract-only Llama | 0.081 | 0.211 | <0.001† | <0.001† |
+| Abstract-only Qwen | 0.053 | 0.064 | <0.001† | <0.001† |
 | Abstract-only GPT-4o-mini | <0.001 | <0.001 | 0.473 | 0.145 |
 | Abstract-only Gemini | 0.004 | 0.009 | 0.023† | 0.106† |
 | Full-text GPT-4o-mini | <0.001 | <0.001 | <0.001 | <0.001 |
@@ -35,6 +37,8 @@ SciMON & 0.004 & 0.013 & 0.063$^\dagger$ & 0.174$^\dagger$ \\
 SC4ANM & 0.001 & 0.009 & $<$0.001 & $<$0.001 \\
 RAG-Novelty & $<$0.001 & $<$0.001 & 0.003$^\dagger$ & 0.013$^\dagger$ \\
 RAG-Novelty (original context) & 0.002 & 0.004 & 0.727$^\dagger$ & 0.951$^\dagger$ \\
+Abstract-only Llama & 0.081 & 0.211 & $<$0.001$^\dagger$ & $<$0.001$^\dagger$ \\
+Abstract-only Qwen & 0.053 & 0.064 & $<$0.001$^\dagger$ & $<$0.001$^\dagger$ \\
 Abstract-only GPT-4o-mini & $<$0.001 & $<$0.001 & 0.473 & 0.145 \\
 Abstract-only Gemini & 0.004 & 0.009 & 0.023$^\dagger$ & 0.106$^\dagger$ \\
 Full-text GPT-4o-mini & $<$0.001 & $<$0.001 & $<$0.001 & $<$0.001 \\

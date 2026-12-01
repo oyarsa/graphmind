@@ -32,6 +32,11 @@ Work for the viva corrections (examiner items 8 and 9). Details in
   ORIGINALITY; 25 ICLR SciNova papers use the same rule.
 - Corrected MAE/RMSE for SciMON, RAG-Novelty and NovAScore; Gemini PeerRead MAE/RMSE
   were swapped between Search and GraphMind.
+- SFT rows were scored against the originality gold. The gold choice changes only test
+  labels, so the outputs are rescored (seed-42 retrains reproduce the predictions).
+  SciNova Pearson: Abstract-only Qwen **0.214** (thesis 0.173), Full-text Llama
+  **-0.124** (-0.150), Full-text Qwen **0.188** (0.175); PeerRead Abstract-only Qwen
+  **0.089** (0.069).
 
 ### Significance (item 8), SciNova Pearson vs GraphMind GPT-4o-mini (two-sided paired permutation)
 
@@ -43,6 +48,9 @@ Work for the viva corrections (examiner items 8 and 9). Details in
 | NovAScore | 0.007 |
 | RAG-Novelty | 0.002 |
 | Abstract-only GPT-4o-mini | 0.002 |
+| Abstract-only Qwen (SFT) | 0.359 |
+| Full-text Qwen (SFT) | 0.159 |
+| Full-text Llama (SFT) | 0.002 |
 | H.G. + Citation (ablation) | 0.319 |
 
 Full tables: `labs/ch4_stats/tables.md`, `labs/ch4_stats/pvalues_{orc,peerread}.md`.

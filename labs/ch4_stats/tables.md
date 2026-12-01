@@ -2,6 +2,8 @@
 
 Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation test vs **GraphMind GPT-4o-mini** (run-averaged predictions, 10,000 permutations, two-sided, uncorrected; n_test = papers shared with GraphMind; † = GraphMind worse).
 
+SFT rows: Qwen (Abstract-only, Full-text) and Llama Full-text are the thesis outputs rescored against this gold (11/100 test labels differ; training labels are identical, and a seed-42 retrain with this gold gave identical predictions). Abstract-only Llama (classifier) was trained on this gold.
+
 | Model | Runs | n | Pearson | Spearman | MAE | RMSE | n_test | p Pearson | p Spearman | p MAE | p RMSE |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | NovAScore | 1 | 100 | 0.038 | 0.030 | 0.970 | 1.269 | 100 | 0.007 | 0.009 | 0.321 | 0.211 |
@@ -11,8 +13,11 @@ Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation
 | RAG-Novelty | 3 | 100 | -0.007 ± 0.015 | 0.008 ± 0.006 | 1.063 ± 0.025 | 1.261 ± 0.021 | 100 | 0.002 | 0.006 | 0.021 | 0.353 |
 | RAG-Novelty (original context) | 3 | 100 | -0.078 ± 0.045 | -0.066 ± 0.042 | 1.367 ± 0.055 | 1.612 ± 0.042 | 100 | <0.001 | 0.001 | <0.001 | <0.001 |
 | Abstract-only Llama | 4 | 100 | 0.161 ± 0.029 | 0.170 ± 0.035 | 0.637 ± 0.028 | 0.909 ± 0.029 | 100 | 0.346 | 0.272 | 0.002† | <0.001† |
+| Abstract-only Qwen | 5 | 100 | 0.214 ± 0.080 | 0.192 ± 0.082 | 0.604 ± 0.038 | 0.794 ± 0.033 | 100 | 0.359 | 0.134 | 0.002† | <0.001† |
 | Abstract-only GPT-4o-mini | 5 | 100 | -0.028 ± 0.084 | -0.027 ± 0.086 | 1.248 ± 0.019 | 1.495 ± 0.022 | 100 | 0.002 | 0.003 | <0.001 | <0.001 |
 | Abstract-only Gemini | 5 | 100 | 0.041 ± 0.039 | 0.032 ± 0.030 | 1.092 ± 0.019 | 1.352 ± 0.015 | 100 | 0.012 | 0.013 | 0.025 | 0.032 |
+| Full-text Llama | 1 | 100 | -0.124 | -0.152 | 0.760 | 1.058 | 100 | 0.002 | <0.001 | 0.324† | 0.622† |
+| Full-text Qwen | 1 | 100 | 0.188 | 0.165 | 0.650 | 0.843 | 100 | 0.159 | 0.103 | 0.021† | 0.005† |
 | Full-text GPT-4o-mini | 5 | 100 | -0.010 ± 0.117 | -0.013 ± 0.109 | 1.476 ± 0.017 | 1.672 ± 0.028 | 100 | 0.003 | 0.004 | <0.001 | <0.001 |
 | Search GPT-4o | 5 | 100 | 0.144 ± 0.073 | 0.129 ± 0.078 | 0.918 ± 0.061 | 1.164 ± 0.050 | 100 | 0.074 | 0.065 | 0.527 | 0.648† |
 | Search Gemini | 5 | 100 | 0.114 ± 0.085 | 0.117 ± 0.074 | 0.792 ± 0.046 | 1.017 ± 0.043 | 100 | 0.084 | 0.060 | 0.467† | 0.112† |
@@ -31,6 +36,8 @@ Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation
 
 Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation test vs **GraphMind GPT-4o-mini** (run-averaged predictions, 10,000 permutations, two-sided, uncorrected; n_test = papers shared with GraphMind; † = GraphMind worse).
 
+SFT rows: Abstract-only Qwen is the thesis outputs rescored against this gold (66/70 test labels differ; training labels are identical, and a seed-42 retrain with this gold matched 65/70 predictions). Abstract-only Llama is a seed-42 retrain (the thesis outputs are unavailable).
+
 | Model | Runs | n | Pearson | Spearman | MAE | RMSE | n_test | p Pearson | p Spearman | p MAE | p RMSE |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | NovAScore | 1 | 70 | 0.000 | 0.085 | 2.157 | 2.351 | 68 | 0.002 | 0.004 | <0.001 | <0.001 |
@@ -39,6 +46,8 @@ Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation
 | SC4ANM | 3 | 70 | 0.033 ± 0.080 | 0.068 ± 0.055 | 1.633 ± 0.030 | 1.803 ± 0.041 | 68 | 0.001 | 0.009 | <0.001 | <0.001 |
 | RAG-Novelty | 3 | 70 | -0.040 ± 0.093 | -0.055 ± 0.094 | 0.943 ± 0.057 | 1.141 ± 0.075 | 68 | <0.001 | <0.001 | 0.003† | 0.013† |
 | RAG-Novelty (original context) | 3 | 70 | 0.096 ± 0.013 | 0.118 ± 0.022 | 1.167 ± 0.022 | 1.350 ± 0.017 | 68 | 0.002 | 0.004 | 0.727† | 0.951† |
+| Abstract-only Llama | 1 | 70 | 0.162 | 0.290 | 0.443 | 0.819 | 68 | 0.081 | 0.211 | <0.001† | <0.001† |
+| Abstract-only Qwen | 5 | 70 | 0.089 ± 0.102 | 0.100 ± 0.112 | 0.583 ± 0.103 | 0.820 ± 0.051 | 68 | 0.053 | 0.064 | <0.001† | <0.001† |
 | Abstract-only GPT-4o-mini | 5 | 68 | 0.087 ± 0.106 | 0.086 ± 0.108 | 1.279 ± 0.039 | 1.466 ± 0.042 | 68 | <0.001 | <0.001 | 0.473 | 0.145 |
 | Abstract-only Gemini | 5 | 68 | 0.099 ± 0.090 | 0.100 ± 0.072 | 0.988 ± 0.032 | 1.171 ± 0.021 | 68 | 0.004 | 0.009 | 0.023† | 0.106† |
 | Full-text GPT-4o-mini | 5 | 68 | -0.001 ± 0.119 | 0.023 ± 0.114 | 1.606 ± 0.032 | 1.752 ± 0.024 | 68 | <0.001 | <0.001 | <0.001 | <0.001 |
