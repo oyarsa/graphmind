@@ -36,7 +36,9 @@ Work for the viva corrections (examiner items 8 and 9). Details in
   labels, so the outputs are rescored (seed-42 retrains reproduce the predictions).
   SciNova Pearson: Abstract-only Qwen **0.214** (thesis 0.173), Full-text Llama
   **-0.124** (-0.150), Full-text Qwen **0.188** (0.175); PeerRead Abstract-only Qwen
-  **0.089** (0.069).
+  **0.089** (0.069). PeerRead Abstract-only Llama: the thesis outputs are lost, so the
+  table keeps the thesis numbers (0.284 ± 0.096) and the significance test uses the
+  seed-42 retrain (Pearson 0.162).
 
 ### Significance (item 8), SciNova Pearson vs GraphMind GPT-4o-mini (two-sided paired permutation)
 
