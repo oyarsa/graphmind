@@ -155,11 +155,7 @@ def summary(
             "ok"
             if check.matches
             else f"{check.n_mismatched} differ"
-            + (
-                " (TRAINED: retrain)"
-                if row.spec.kind.trained_on_gold
-                else " (rescored)"
-            )
+            + (" (TRAINED: retrain)" if row.spec.needs_retraining else " (rescored)")
         )
         n_str = str(ns[0]) if len(set(ns)) == 1 else f"{min(ns)}-{max(ns)}"
         print(
@@ -218,11 +214,7 @@ def compare(
     skipped: dict[str, str] = {}
     for row in others:
         check = check_gold(row, gold)
-        if (
-            row.spec.kind.trained_on_gold
-            and not check.matches
-            and not allow_mismatched_sft
-        ):
+        if row.spec.needs_retraining and not check.matches and not allow_mismatched_sft:
             skipped[row.spec.name] = (
                 f"trained on a different gold ({check.n_mismatched} papers differ)"
             )

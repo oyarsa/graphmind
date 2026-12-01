@@ -57,3 +57,13 @@ def test_sft_gen_assigns_ids_by_position(tmp_path: Path) -> None:
 def test_mean_predictions_ignores_missing_runs() -> None:
     """A paper's mean uses only the runs that predicted it."""
     assert mean_predictions([{"a": 1, "b": 4}, {"a": 3}]) == {"a": 2.0, "b": 4.0}
+
+
+def test_needs_retraining_only_for_unverified_sft_rows() -> None:
+    sft = RowSpec(name="sft", dataset="d", kind=RowKind.SFT_GEN, paths=["p"])
+    verified = sft.model_copy(update={"training_gold_matches": True})
+    prompting = RowSpec(name="gpt", dataset="d", kind=RowKind.PROMPTING, paths=["p"])
+
+    assert sft.needs_retraining
+    assert not verified.needs_retraining
+    assert not prompting.needs_retraining

@@ -86,6 +86,18 @@ class RowSpec(_Lenient):
         bool,
         Field(description="Include in significance tests (false: summary only)."),
     ] = True
+    training_gold_matches: Annotated[
+        bool,
+        Field(
+            description="SFT only: the training labels are identical under the"
+            " reference gold (checked), so differing test labels can be rescored."
+        ),
+    ] = False
+
+    @property
+    def needs_retraining(self) -> bool:
+        """Whether a gold mismatch in this row's files would make rescoring unfair."""
+        return self.kind.trained_on_gold and not self.training_gold_matches
 
 
 class DatasetSpec(_Lenient):
