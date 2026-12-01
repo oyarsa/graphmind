@@ -4240,3 +4240,47 @@ experiments:
       is significantly higher than Full-text Llama (p 0.002) but not than Abstract-only
       Llama/Qwen (0.35/0.36) or Full-text Qwen (0.16) on SciNova; PeerRead Abstract-only
       Qwen p 0.053, Llama 0.081. All other p-values are unchanged.
+
+  - date: "2026-12-01"
+    name: "viva_permutation_tests_peerread_gemini_reference"
+    type: analysis
+    description: "PeerRead Table 4.5 permutation tests against GraphMind Gemini instead of GPT-4o-mini"
+    reason: >
+      User decision: each results table is tested against its best GraphMind model
+      (SciNova Table 4.4: GPT-4o-mini; PeerRead Table 4.5: Gemini). The ablation rows stay
+      against GraphMind GPT-4o-mini, the full model they ablate.
+    command: |
+      uv run graphmind stats compare --spec labs/ch4_stats_rows.toml --root tmp/ch4-transfer/output \
+        --dataset peerread --reference "GraphMind Gemini" --row <Table 4.5 rows> \
+        --output labs/ch4_stats/compare_peerread.json
+      uv run graphmind stats compare ... --dataset peerread --reference "GraphMind GPT-4o-mini" \
+        --row <ablation rows> --output labs/ch4_stats/compare_peerread_ablation.json
+      uv run graphmind stats pvalues --spec labs/ch4_stats_rows.toml --results <each> --latex
+      python3 tmp/ch4_make_tables.py   # labs/ch4_stats/tables.md
+    parameters:
+      reference: "GraphMind Gemini (PeerRead run-averaged Pearson 0.767 on 70 papers)"
+      permutations: 10000
+      correction: "none (two-sided, uncorrected)"
+      abstract_only_llama: "seed-42 retrain (thesis outputs lost); thesis numbers kept in the table"
+    metrics:
+      pearson: N/A
+      spearman: N/A
+      mae: N/A
+      mse: N/A
+      rmse: N/A
+      accuracy: N/A
+      acc_pm1: N/A
+      f1: N/A
+      precision: N/A
+      recall: N/A
+      cost_per_run: 0.0
+    total_cost: 0.0
+    conclusion: >
+      Against Gemini every Table 4.5 row is significantly worse on Pearson and Spearman
+      (largest Pearson p: GraphMind GPT-4o-mini 0.015, Abstract-only Llama 0.007; largest
+      Spearman p: Abstract-only Llama 0.020). Six rows that were not significant against
+      GPT-4o-mini become significant (NovAScore fitted bins, Abstract-only Llama/Qwen,
+      Search Gemini; and H.G. + Citation/Semantic, which however stay tested against
+      GPT-4o-mini as ablations). MAE/RMSE not significant: SciMON MAE, RAG-Novelty, Abstract-only
+      Gemini, Search GPT-4o, GraphMind Qwen, NovAScore fitted RMSE, Abstract-only Llama RMSE
+      (0.053). Ablation p-values unchanged.

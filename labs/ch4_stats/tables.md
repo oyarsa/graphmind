@@ -1,6 +1,6 @@
 ## SciNova (ORC), 100 papers
 
-Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation test vs **GraphMind GPT-4o-mini** (run-averaged predictions, 10,000 permutations, two-sided, uncorrected; n_test = papers shared with GraphMind; † = GraphMind worse).
+Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation test vs **GraphMind GPT-4o-mini** (run-averaged predictions, 10,000 permutations, two-sided, uncorrected; n_test = papers shared with the reference; † = reference worse). Ablation rows are tested against **GraphMind GPT-4o-mini**, the full model they ablate.
 
 SFT rows: Qwen (Abstract-only, Full-text) and Llama Full-text are the thesis outputs rescored against this gold (11/100 test labels differ; training labels are identical, and a seed-42 retrain with this gold gave identical predictions). Abstract-only Llama (classifier) was trained on this gold.
 
@@ -34,29 +34,29 @@ SFT rows: Qwen (Abstract-only, Full-text) and Llama Full-text are the thesis out
 
 ## PeerRead, 70 papers (prompting rows use 68)
 
-Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation test vs **GraphMind GPT-4o-mini** (run-averaged predictions, 10,000 permutations, two-sided, uncorrected; n_test = papers shared with GraphMind; † = GraphMind worse).
+Metrics: mean ± SD over runs (n = papers scored per run). p: paired permutation test vs **GraphMind Gemini** (run-averaged predictions, 10,000 permutations, two-sided, uncorrected; n_test = papers shared with the reference; † = reference worse). Ablation rows are tested against **GraphMind GPT-4o-mini**, the full model they ablate.
 
 SFT rows: Abstract-only Qwen is the thesis outputs rescored against this gold (66/70 test labels differ; training labels are identical, and a seed-42 retrain with this gold matched 65/70 predictions). Abstract-only Llama is a seed-42 retrain (the thesis outputs are unavailable).
 
 | Model | Runs | n | Pearson | Spearman | MAE | RMSE | n_test | p Pearson | p Spearman | p MAE | p RMSE |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| NovAScore | 1 | 70 | 0.000 | 0.085 | 2.157 | 2.351 | 68 | 0.002 | 0.004 | <0.001 | <0.001 |
-| NovAScore (fitted bins) | 1 | 70 | 0.201 | 0.211 | 0.700 | 1.049 | 68 | 0.082 | 0.087 | <0.001† | 0.013† |
-| SciMON | 4 | 70 | 0.080 ± 0.027 | 0.116 ± 0.035 | 1.054 ± 0.007 | 1.203 ± 0.006 | 68 | 0.004 | 0.013 | 0.063† | 0.174† |
-| SC4ANM | 3 | 70 | 0.033 ± 0.080 | 0.068 ± 0.055 | 1.633 ± 0.030 | 1.803 ± 0.041 | 68 | 0.001 | 0.009 | <0.001 | <0.001 |
-| RAG-Novelty | 3 | 70 | -0.040 ± 0.093 | -0.055 ± 0.094 | 0.943 ± 0.057 | 1.141 ± 0.075 | 68 | <0.001 | <0.001 | 0.003† | 0.013† |
-| RAG-Novelty (original context) | 3 | 70 | 0.096 ± 0.013 | 0.118 ± 0.022 | 1.167 ± 0.022 | 1.350 ± 0.017 | 68 | 0.002 | 0.004 | 0.727† | 0.951† |
-| Abstract-only Llama | 1 | 70 | 0.162 | 0.290 | 0.443 | 0.819 | 68 | 0.081 | 0.211 | <0.001† | <0.001† |
-| Abstract-only Qwen | 5 | 70 | 0.089 ± 0.102 | 0.100 ± 0.112 | 0.583 ± 0.103 | 0.820 ± 0.051 | 68 | 0.053 | 0.064 | <0.001† | <0.001† |
-| Abstract-only GPT-4o-mini | 5 | 68 | 0.087 ± 0.106 | 0.086 ± 0.108 | 1.279 ± 0.039 | 1.466 ± 0.042 | 68 | <0.001 | <0.001 | 0.473 | 0.145 |
-| Abstract-only Gemini | 5 | 68 | 0.099 ± 0.090 | 0.100 ± 0.072 | 0.988 ± 0.032 | 1.171 ± 0.021 | 68 | 0.004 | 0.009 | 0.023† | 0.106† |
+| NovAScore | 1 | 70 | 0.000 | 0.085 | 2.157 | 2.351 | 70 | <0.001 | <0.001 | <0.001 | <0.001 |
+| NovAScore (fitted bins) | 1 | 70 | 0.201 | 0.211 | 0.700 | 1.049 | 70 | <0.001 | 0.001 | 0.018† | 0.954† |
+| SciMON | 4 | 70 | 0.080 ± 0.027 | 0.116 ± 0.035 | 1.054 ± 0.007 | 1.203 ± 0.006 | 70 | <0.001 | <0.001 | 0.266 | 0.049 |
+| SC4ANM | 3 | 70 | 0.033 ± 0.080 | 0.068 ± 0.055 | 1.633 ± 0.030 | 1.803 ± 0.041 | 70 | <0.001 | <0.001 | <0.001 | <0.001 |
+| RAG-Novelty | 3 | 70 | -0.040 ± 0.093 | -0.055 ± 0.094 | 0.943 ± 0.057 | 1.141 ± 0.075 | 70 | <0.001 | <0.001 | 0.713† | 0.451 |
+| RAG-Novelty (original context) | 3 | 70 | 0.096 ± 0.013 | 0.118 ± 0.022 | 1.167 ± 0.022 | 1.350 ± 0.017 | 70 | <0.001 | <0.001 | 0.002 | <0.001 |
+| Abstract-only Llama | 1 | 70 | 0.162 | 0.290 | 0.443 | 0.819 | 70 | 0.007 | 0.020 | <0.001† | 0.053† |
+| Abstract-only Qwen | 5 | 70 | 0.089 ± 0.102 | 0.100 ± 0.112 | 0.583 ± 0.103 | 0.820 ± 0.051 | 70 | 0.002 | 0.002 | <0.001† | <0.001† |
+| Abstract-only GPT-4o-mini | 5 | 68 | 0.087 ± 0.106 | 0.086 ± 0.108 | 1.279 ± 0.039 | 1.466 ± 0.042 | 68 | <0.001 | <0.001 | <0.001 | <0.001 |
+| Abstract-only Gemini | 5 | 68 | 0.099 ± 0.090 | 0.100 ± 0.072 | 0.988 ± 0.032 | 1.171 ± 0.021 | 70 | <0.001 | <0.001 | 0.867 | 0.163 |
 | Full-text GPT-4o-mini | 5 | 68 | -0.001 ± 0.119 | 0.023 ± 0.114 | 1.606 ± 0.032 | 1.752 ± 0.024 | 68 | <0.001 | <0.001 | <0.001 | <0.001 |
-| Search GPT-4o | 5 | 68 | 0.143 ± 0.080 | 0.096 ± 0.081 | 0.994 ± 0.040 | 1.257 ± 0.049 | 68 | 0.015 | 0.004 | 0.011† | 0.112† |
-| Search Gemini | 5 | 68 | 0.139 ± 0.113 | 0.131 ± 0.111 | 0.791 ± 0.028 | 0.925 ± 0.036 | 68 | 0.088 | 0.088 | <0.001† | <0.001† |
-| GraphMind Llama | 5 | 70 | 0.126 ± 0.074 | 0.131 ± 0.077 | 1.740 ± 0.027 | 1.899 ± 0.036 | 68 | 0.006 | 0.006 | <0.001 | <0.001 |
-| GraphMind Qwen | 5 | 70 | 0.129 ± 0.045 | 0.125 ± 0.043 | 0.877 ± 0.044 | 1.045 ± 0.051 | 68 | 0.036 | 0.015 | <0.001† | <0.001† |
-| **GraphMind GPT-4o-mini** | 5 | 68 | 0.463 ± 0.055 | 0.481 ± 0.075 | 1.226 ± 0.046 | 1.370 ± 0.047 | — | ref | ref | ref | ref |
-| GraphMind Gemini | 5 | 68 | 0.725 ± 0.067 | 0.781 ± 0.069 | 0.976 ± 0.034 | 1.073 ± 0.042 | 68 | 0.015† | <0.001† | <0.001† | <0.001† |
+| Search GPT-4o | 5 | 68 | 0.143 ± 0.080 | 0.096 ± 0.081 | 0.994 ± 0.040 | 1.257 ± 0.049 | 70 | <0.001 | <0.001 | 0.968† | 0.118 |
+| Search Gemini | 5 | 68 | 0.139 ± 0.113 | 0.131 ± 0.111 | 0.791 ± 0.028 | 0.925 ± 0.036 | 70 | <0.001 | <0.001 | 0.009† | 0.005† |
+| GraphMind Llama | 5 | 70 | 0.126 ± 0.074 | 0.131 ± 0.077 | 1.740 ± 0.027 | 1.899 ± 0.036 | 70 | <0.001 | <0.001 | <0.001 | <0.001 |
+| GraphMind Qwen | 5 | 70 | 0.129 ± 0.045 | 0.125 ± 0.043 | 0.877 ± 0.044 | 1.045 ± 0.051 | 70 | <0.001 | <0.001 | 0.183† | 0.725† |
+| GraphMind GPT-4o-mini | 5 | 68 | 0.463 ± 0.055 | 0.481 ± 0.075 | 1.226 ± 0.046 | 1.370 ± 0.047 | 68 | 0.015 | <0.001 | <0.001 | <0.001 |
+| **GraphMind Gemini** | 5 | 68 | 0.725 ± 0.067 | 0.781 ± 0.069 | 0.976 ± 0.034 | 1.073 ± 0.042 | — | ref | ref | ref | ref |
 | Ablation: Abs. + Related G. | 5 | 68 | 0.170 ± 0.033 | 0.159 ± 0.031 | 0.994 ± 0.044 | 1.167 ± 0.046 | 68 | 0.042 | 0.016 | 0.001† | 0.003† |
 | Ablation: Full-text only | 5 | 68 | 0.062 ± 0.075 | 0.115 ± 0.049 | 2.068 ± 0.022 | 2.217 ± 0.024 | 68 | 0.003 | 0.009 | <0.001 | <0.001 |
 | Ablation: F.T. + Related G. | 5 | 68 | 0.004 ± 0.179 | 0.008 ± 0.169 | 1.529 ± 0.063 | 1.690 ± 0.057 | 68 | <0.001 | <0.001 | <0.001 | <0.001 |

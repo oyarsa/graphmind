@@ -4,6 +4,8 @@
 #   uv run graphmind stats summary --spec labs/ch4_stats_rows.toml --root <output> --dataset orc
 #   uv run graphmind stats compare --spec labs/ch4_stats_rows.toml --root <output> \
 #       --dataset orc --reference "GraphMind GPT-4o-mini"
+# References: SciNova (Table 4.4) and all ablation rows vs "GraphMind GPT-4o-mini";
+# PeerRead Table 4.5 vs "GraphMind Gemini" (the best model on each table).
 #
 # Gold: every row is scored against `PeerReadPaper.rating` from the evaluation set (the
 # gold used by the prompting pipelines). The generative SFT outputs (Qwen, Llama

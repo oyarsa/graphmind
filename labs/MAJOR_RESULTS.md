@@ -53,6 +53,13 @@ Work for the viva corrections (examiner items 8 and 9). Details in
 | Full-text Llama (SFT) | 0.002 |
 | H.G. + Citation (ablation) | 0.319 |
 
+### Significance (item 8), PeerRead Pearson vs GraphMind Gemini (best PeerRead model)
+
+Table 4.5 rows are tested against GraphMind Gemini (Pearson 0.725); its Pearson is
+significantly higher than every row (largest p: GraphMind GPT-4o-mini 0.015, Abstract-only
+Llama 0.007). The PeerRead ablation rows are still tested against GraphMind GPT-4o-mini,
+the full model they ablate (H.G. + Citation 0.217, H.G. + Semantic 0.897 not significant).
+
 Full tables: `labs/ch4_stats/tables.md`, `labs/ch4_stats/pvalues_{orc,peerread}.md`.
 
 ### Other analyses
